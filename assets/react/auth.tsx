@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 
-type AuthState = 'loading' | 'ok' | 'denied';
+type AuthState = 'loading' | 'ok' | 'denied' | 'twoFactor';
 
-const hintedAuthenticated = () => document.getElementById('cms-app')?.dataset.authenticated === '1';
+type SessionResponse = {
+    authenticated?: boolean;
+    twoFactorRequired?: boolean;
+};
 
 export const RequireAuth = () => {
-    const hinted = hintedAuthenticated();
-    const [state, setState] = useState<AuthState>(hinted ? 'ok' : 'loading');
+    const [state, setState] = useState<AuthState>('loading');
 
     useEffect(() => {
         let cancelled = false;
@@ -17,22 +19,24 @@ export const RequireAuth = () => {
             headers: { Accept: 'application/json' },
         })
             .then(async (response) => {
-                if (!response.ok) {
-                    return { authenticated: false };
-                }
                 const type = response.headers.get('content-type') ?? '';
-                if (!type.includes('application/json')) {
+                if (!response.ok || !type.includes('application/json')) {
                     return { authenticated: false };
                 }
-                return response.json() as Promise<{ authenticated?: boolean }>;
+                return response.json() as Promise<SessionResponse>;
             })
             .then((data) => {
-                if (!cancelled) {
-                    setState(data.authenticated ? 'ok' : 'denied');
+                if (cancelled) {
+                    return;
                 }
+                if (data.twoFactorRequired) {
+                    setState('twoFactor');
+                    return;
+                }
+                setState(data.authenticated ? 'ok' : 'denied');
             })
             .catch(() => {
-                if (!cancelled && !hinted) {
+                if (!cancelled) {
                     setState('denied');
                 }
             });
@@ -40,11 +44,14 @@ export const RequireAuth = () => {
         return () => {
             cancelled = true;
         };
-    }, [hinted]);
+    }, []);
 
     useEffect(() => {
         if (state === 'denied') {
             window.location.replace('/manage/login');
+        }
+        if (state === 'twoFactor') {
+            window.location.replace('/manage/2fa');
         }
     }, [state]);
 

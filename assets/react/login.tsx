@@ -1,9 +1,52 @@
+import { FormEvent, useState } from 'react';
+
+type LoginResponse = {
+    authenticated?: boolean;
+    twoFactorRequired?: boolean;
+    error?: string;
+};
+
 export const Login = () => {
-    const mount = document.getElementById('cms-app');
-    const error = mount?.dataset.error ?? '';
-    const lastUsername = mount?.dataset.lastUsername ?? '';
-    const csrfToken = mount?.dataset.csrfToken ?? '';
-    const loginCheck = mount?.dataset.loginCheck || '/manage/login_check';
+    const [error, setError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+
+    const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setError('');
+        setSubmitting(true);
+
+        try {
+            const response = await fetch('/manage/api/login', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: String(data.get('username') ?? ''),
+                    password: String(data.get('password') ?? ''),
+                    _remember_me: data.get('_remember_me') === 'on',
+                }),
+            });
+            const body = await response.json() as LoginResponse;
+
+            if (body.twoFactorRequired) {
+                window.location.assign('/manage/2fa');
+                return;
+            }
+            if (!response.ok || !body.authenticated) {
+                setError(body.error || 'Invalid credentials.');
+                setSubmitting(false);
+                return;
+            }
+            window.location.assign('/manage/dashboard');
+        } catch {
+            setError('Unable to sign in.');
+            setSubmitting(false);
+        }
+    };
 
     return (
         <main className="login-box">
@@ -14,24 +57,23 @@ export const Login = () => {
                 <div className="card-body login-card-body">
                     {error ? <div className="alert alert-danger">{error}</div> : null}
 
-                    <form action={loginCheck} method="post">
-                        <input type="hidden" name="_csrf_token" value={csrfToken} />
+                    <form onSubmit={onSubmit}>
                         <div className="input-group mb-1">
                             <div className="form-floating">
-                                <input id="loginUsername" type="text" name="_username" className="form-control" placeholder="" defaultValue={lastUsername} autoComplete="username" />
+                                <input id="loginUsername" type="text" name="username" className="form-control" placeholder="" autoComplete="username" required />
                                 <label htmlFor="loginUsername">Username</label>
                             </div>
                             <div className="input-group-text">
-                                <span className="bi bi-person"></span>
+                                <span className="fa-solid fa-user"></span>
                             </div>
                         </div>
                         <div className="input-group mb-1">
                             <div className="form-floating">
-                                <input id="loginPassword" type="password" name="_password" className="form-control" placeholder="" autoComplete="current-password" />
+                                <input id="loginPassword" type="password" name="password" className="form-control" placeholder="" autoComplete="current-password" required />
                                 <label htmlFor="loginPassword">Password</label>
                             </div>
                             <div className="input-group-text">
-                                <span className="bi bi-lock-fill"></span>
+                                <span className="fa-solid fa-lock"></span>
                             </div>
                         </div>
                         <div className="row">
@@ -43,15 +85,11 @@ export const Login = () => {
                             </div>
                             <div className="col-4">
                                 <div className="d-grid gap-2">
-                                    <button type="submit" className="btn btn-primary">Sign In</button>
+                                    <button type="submit" className="btn btn-primary" disabled={submitting}>Sign In</button>
                                 </div>
                             </div>
                         </div>
                     </form>
-
-                    <p className="mt-3">
-                        <a href="#">I forgot my password</a>
-                    </p>
                 </div>
             </div>
         </main>

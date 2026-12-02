@@ -7,20 +7,19 @@ use Pozo\EvilWife\Portal\Cms\Service\TwoFactorSetupService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\MessageDigestPasswordHasher;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\PasswordHasher\PasswordHasherInterface;
-use Symfony\Component\PasswordHasher\Hasher\MessageDigestPasswordHasher;
 
 #[IsGranted('ROLE_ADMIN')]
-class TwoFactorController extends AbstractController
+class ApiTwoFactorController extends AbstractController
 {
     public function __construct(
         private readonly TwoFactorSetupService $twoFactorSetup,
     ) {
     }
 
-    #[Route('/manage/security/two-factor', name: 'manage_2fa_settings', methods: ['GET'])]
+    #[Route('/manage/api/security/two-factor', name: 'manage_api_2fa_settings', methods: ['GET'])]
     public function settings(Request $request): Response
     {
         /** @var User $user */
@@ -32,9 +31,9 @@ class TwoFactorController extends AbstractController
         }
 
         if ($user->isTwoFactorEnabled()) {
-            return $this->render('@EvilWife/2fa_settings.twig', [
+            return $this->json([
                 'enabled' => true,
-                'backup_codes' => $plainBackupCodes,
+                'backupCodes' => $plainBackupCodes,
             ]);
         }
 
@@ -46,42 +45,35 @@ class TwoFactorController extends AbstractController
 
         $user->totpSecret = $pendingSecret;
 
-        return $this->render('@EvilWife/2fa_settings.twig', [
+        return $this->json([
             'enabled' => false,
-            'qr_data_uri' => $this->twoFactorSetup->getQrDataUri($user),
+            'qrDataUri' => $this->twoFactorSetup->getQrDataUri($user),
             'secret' => $pendingSecret,
-            'backup_codes' => null,
+            'backupCodes' => null,
         ]);
     }
 
-    #[Route('/manage/security/two-factor/enable', name: 'manage_2fa_enable', methods: ['POST'])]
+    #[Route('/manage/api/security/two-factor/enable', name: 'manage_api_2fa_enable', methods: ['POST'])]
     public function enable(Request $request): Response
     {
         /** @var User $user */
         $user = $this->getUser();
         if ($user->isTwoFactorEnabled()) {
-            return $this->redirectToRoute('manage_2fa_settings');
-        }
-
-        if (!$this->isCsrfTokenValid('manage_2fa_enable', (string) $request->request->get('_csrf_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
+            return $this->json(['enabled' => true]);
         }
 
         $session = $request->getSession();
         $pendingSecret = $session->get(TwoFactorSetupService::SESSION_PENDING_SECRET);
         if (!$pendingSecret) {
-            $this->addFlash('error', 'Two-factor setup expired. Please try again.');
-
-            return $this->redirectToRoute('manage_2fa_settings');
+            return $this->json(['error' => 'Two-factor setup expired. Please try again.'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $code = trim((string) $request->request->get('auth_code'));
+        $payload = json_decode($request->getContent(), true);
+        $code = trim((string) (is_array($payload) ? ($payload['auth_code'] ?? '') : ''));
         $user->totpSecret = $pendingSecret;
 
         if ($code === '' || !$this->twoFactorSetup->checkCode($user, $code)) {
-            $this->addFlash('error', 'Invalid authentication code.');
-
-            return $this->redirectToRoute('manage_2fa_settings');
+            return $this->json(['error' => 'Invalid authentication code.'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $user->enableTwoFactor($pendingSecret);
@@ -91,60 +83,56 @@ class TwoFactorController extends AbstractController
         $session->remove(TwoFactorSetupService::SESSION_PENDING_SECRET);
         $session->set('evilwife.2fa.backup_codes', $plainCodes);
 
-        $this->addFlash('success', 'Two-factor authentication is now enabled.');
-
-        return $this->redirectToRoute('manage_2fa_settings');
+        return $this->json([
+            'enabled' => true,
+            'backupCodes' => $plainCodes,
+            'message' => 'Two-factor authentication is now enabled.',
+        ]);
     }
 
-    #[Route('/manage/security/two-factor/disable', name: 'manage_2fa_disable', methods: ['POST'])]
+    #[Route('/manage/api/security/two-factor/disable', name: 'manage_api_2fa_disable', methods: ['POST'])]
     public function disable(Request $request): Response
     {
         /** @var User $user */
         $user = $this->getUser();
         if (!$user->isTwoFactorEnabled()) {
-            return $this->redirectToRoute('manage_2fa_settings');
+            return $this->json(['enabled' => false]);
         }
 
-        if (!$this->isCsrfTokenValid('manage_2fa_disable', (string) $request->request->get('_csrf_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
-        }
-
+        $payload = json_decode($request->getContent(), true);
+        $password = (string) (is_array($payload) ? ($payload['password'] ?? '') : '');
         $legacyHasher = new MessageDigestPasswordHasher('sha512', encodeHashAsBase64: true, iterations: 5000);
-        $password = (string) $request->request->get('password');
         if ($password === '' || !$legacyHasher->verify($user->getPassword(), $password)) {
-            $this->addFlash('error', 'Incorrect password.');
-
-            return $this->redirectToRoute('manage_2fa_settings');
+            return $this->json(['error' => 'Incorrect password.'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $user->disableTwoFactor();
         $user->save();
         $request->getSession()->remove(TwoFactorSetupService::SESSION_PENDING_SECRET);
 
-        $this->addFlash('success', 'Two-factor authentication has been disabled.');
-
-        return $this->redirectToRoute('manage_2fa_settings');
+        return $this->json([
+            'enabled' => false,
+            'message' => 'Two-factor authentication has been disabled.',
+        ]);
     }
 
-    #[Route('/manage/security/two-factor/regenerate-backup-codes', name: 'manage_2fa_regenerate_backup', methods: ['POST'])]
+    #[Route('/manage/api/security/two-factor/regenerate-backup-codes', name: 'manage_api_2fa_regenerate_backup', methods: ['POST'])]
     public function regenerateBackupCodes(Request $request): Response
     {
         /** @var User $user */
         $user = $this->getUser();
         if (!$user->isTwoFactorEnabled()) {
-            return $this->redirectToRoute('manage_2fa_settings');
-        }
-
-        if (!$this->isCsrfTokenValid('manage_2fa_regenerate_backup', (string) $request->request->get('_csrf_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
+            return $this->json(['error' => 'Two-factor authentication is not enabled.'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $plainCodes = $user->replaceBackupCodes($this->twoFactorSetup->generateBackupCodes());
         $user->save();
         $request->getSession()->set('evilwife.2fa.backup_codes', $plainCodes);
 
-        $this->addFlash('success', 'New backup codes generated. Store them somewhere safe.');
-
-        return $this->redirectToRoute('manage_2fa_settings');
+        return $this->json([
+            'enabled' => true,
+            'backupCodes' => $plainCodes,
+            'message' => 'New backup codes generated. Store them somewhere safe.',
+        ]);
     }
 }
