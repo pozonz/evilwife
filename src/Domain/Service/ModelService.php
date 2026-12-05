@@ -26,6 +26,8 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 class ModelService
 {
+    private const FIELD_COLUMN = 'text COLLATE utf8mb4_unicode_ci DEFAULT NULL';
+
     private static ?self $instance = null;
 
     public function __construct(
@@ -142,31 +144,6 @@ class ModelService
     }
 
     /**
-     * @return array<string, string>
-     */
-    public function ormColumns(string $className): array
-    {
-        $class = 'Pozo\\EvilWife\\Domain\\Data\\Dao\\' . $className . '\\Generated\\' . $className . 'ORM';
-        $reflection = new \ReflectionClass($class);
-        $properties = [];
-        do {
-            $properties = array_merge($reflection->getProperties(), $properties);
-            $reflection = $reflection->getParentClass();
-        } while ($reflection);
-
-        $columns = [];
-        foreach ($properties as $property) {
-            $comment = $property->getDocComment();
-            if (!is_string($comment) || !preg_match('/#pz(\ )+(.*)/', $comment, $matches)) {
-                continue;
-            }
-            $columns[$property->getName()] = $matches[2];
-        }
-
-        return $columns;
-    }
-
-    /**
      * @return array<string, mixed>
      */
     public function formToSchema(FormInterface $form): array
@@ -219,14 +196,47 @@ class ModelService
         return $schema;
     }
 
-    public function syncTable(string $className): void
+    public function syncTable(Model $model): void
     {
-        $tableName = (new Slugify(['trim' => false]))->slugify($className, '_');
+        $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
         $sql = new Sql($this->connection, $tableName);
         if (!$sql->exists()) {
             $sql->create();
         }
-        $sql->sync($this->ormColumns($className));
+        $sql->sync($this->columnsFrom($model));
+    }
+
+    /**
+     * Column map for the table, taken from the model just saved.
+     * The generated ORM class is not loaded: opcache keeps the previously
+     * compiled class for the rest of this request, so a model that already
+     * has a class file would sync the old columns until the next save.
+     *
+     * @return array<string, string>
+     */
+    private function columnsFrom(Model $model): array
+    {
+        $columns = [];
+        foreach ((new \ReflectionClass(Dao::class))->getProperties() as $property) {
+            $comment = $property->getDocComment();
+            if (!is_string($comment) || !preg_match('/#pz(\ )+(.*)/', $comment, $matches)) {
+                continue;
+            }
+            $columns[$property->getName()] = $matches[2];
+        }
+
+        foreach ($model->fields as $field) {
+            if (!$field instanceof ModelField) {
+                continue;
+            }
+            $name = $field->field;
+            if (!preg_match('/^[a-z][A-Za-z0-9]*$/', $name) || isset($columns[$name])) {
+                continue;
+            }
+            $columns[$name] = self::FIELD_COLUMN;
+        }
+
+        return $columns;
     }
 
     public function writeDao(Model $model): void
@@ -247,7 +257,12 @@ class ModelService
             file_put_contents($classFile, $this->daoSource($className));
         }
 
-        file_put_contents($generated . '/' . $className . 'ORM.php', $this->ormSource($model));
+        $ormFile = $generated . '/' . $className . 'ORM.php';
+        file_put_contents($ormFile, $this->ormSource($model));
+        clearstatcache(true, $ormFile);
+        if (function_exists('opcache_invalidate')) {
+            opcache_invalidate($ormFile, true);
+        }
         file_put_contents(
             $generated . '/' . $className . '.json',
             $this->serializer->serialize($model, 'json', [
@@ -302,10 +317,11 @@ PHP;
                 $unique = true;
                 $attributes .= "    #[ContraintUnqiue]\n";
             }
+            $column = self::FIELD_COLUMN;
             $properties .= <<<PHP
 
     /**
-     * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
+     * #pz {$column}
      */
 {$attributes}    public \${$name};
 
