@@ -20,7 +20,7 @@ class UserProvider implements UserProviderInterface
     {
         $fullClass = UtilsService::getFullClassFromName('User');
         $user = $fullClass::data($this->connection, [
-            'whereSql' => 'm.title = ?',
+            'whereSql' => 'm.title = ? AND _status = 1',
             'params' => [$identifier],
             'oneOrNull' => 1,
         ]);

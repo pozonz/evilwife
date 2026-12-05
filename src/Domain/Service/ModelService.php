@@ -41,10 +41,10 @@ class ModelService
 
     public static function service(): self
     {
-        return self::$instance ??= new self(self::serializer());
+        return self::$instance ??= new self(self::getSerializer());
     }
 
-    private static function serializer(): SerializerInterface
+    private static function getSerializer(): SerializerInterface
     {
         $types = new PropertyInfoExtractor([], [new PhpDocExtractor(), new ReflectionExtractor()]);
 
@@ -52,6 +52,22 @@ class ModelService
             [new ArrayDenormalizer(), new ObjectNormalizer(null, null, null, $types)],
             [new JsonEncoder()]
         );
+    }
+
+    public function modelFromClass(string $className): ?Model
+    {
+        $path = $this->daoDir($className) . '/Generated/' . $className . '.json';
+        if (!is_file($path)) {
+            return null;
+        }
+
+        $json = file_get_contents($path);
+        $data = json_decode($json, true);
+        if (!is_array($data)) {
+            return null;
+        }
+
+        return $this->unserialize($data, Model::class);
     }
 
     public function getModelById(string $id): ?Model
@@ -76,22 +92,6 @@ class ModelService
             $models[] = $this->unserialize($data, Model::class);
         }
         return $models;
-    }
-
-    public function modelFromClass(string $className): ?Model
-    {
-        $path = $this->daoDir($className) . '/Generated/' . $className . '.json';
-        if (!is_file($path)) {
-            return null;
-        }
-
-        $json = file_get_contents($path);
-        $data = json_decode($json, true);
-        if (!is_array($data)) {
-            return null;
-        }
-
-        return $this->unserialize($data, Model::class);
     }
 
     public function unserialize(array $data, string $class): mixed

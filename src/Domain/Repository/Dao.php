@@ -12,7 +12,6 @@ use Ramsey\Uuid\Uuid;
 
 abstract class Dao implements \JsonSerializable
 {
-
     /**
      * @var Connection
      */
@@ -37,11 +36,6 @@ abstract class Dao implements \JsonSerializable
      * #pz tinyint(1) NULL DEFAULT 0
      */
     public $_status;
-
-    /**
-     * #pz tinyint(1) NULL DEFAULT 0
-     */
-    public $_closed;
 
     /**
      * #pz int(11) NOT NULL DEFAULT 0
@@ -74,51 +68,6 @@ abstract class Dao implements \JsonSerializable
     public $_userId;
 
     /**
-     * #pz varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL
-     */
-    public $_versionUuid;
-
-    /**
-     * #pz int(11) NULL DEFAULT 0
-     */
-    public $_versionOrmId;
-
-    /**
-     * #pz tinyint(1) NULL DEFAULT 0
-     */
-    public $_isDraft;
-
-    /**
-     * #pz varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL
-     */
-    public $_draftName;
-
-    /**
-     * #pz tinyint(1) NULL DEFAULT 0
-     */
-    public $_isBootstrapData;
-
-    /**
-     * #pz tinyint(1) NULL DEFAULT 0
-     */
-    public $_isArchived;
-
-    /**
-     * #pz tinyint(1) NULL DEFAULT 0
-     */
-    public $_displayAdded;
-
-    /**
-     * #pz tinyint(1) NULL DEFAULT 0
-     */
-    public $_displayModified;
-
-    /**
-     * #pz tinyint(1) NULL DEFAULT 0
-     */
-    public $_displayUser;
-
-    /**
      * BaseTrait constructor.
      * @param Connection $connection
      */
@@ -127,12 +76,18 @@ abstract class Dao implements \JsonSerializable
         $this->_connection = $connection;
         $this->_uniqid = $this->_uniqid ?: Uuid::uuid4()->toString();
         $this->_status = 1;
-        $this->_closed = 0;
         $this->_rank = 0;
         $this->_added = date('Y-m-d H:i:s');
         $this->_modified = date('Y-m-d H:i:s');
-        $this->_versionUuid = '';
-        $this->_draftName = '';
+    }
+
+    static public function getById(Connection $connection, $id)
+    {
+        return static::data($connection, [
+            'whereSql' => 'id = ?',
+            'params' => [$id],
+            'oneOrNull' => true,
+        ]);
     }
 
     /**
@@ -174,15 +129,6 @@ abstract class Dao implements \JsonSerializable
             $value = $data[$field];
             $this->{$field} = is_array($value) ? json_encode(array_values($value)) : $value;
         }
-    }
-
-    /**
-     * @return array|null
-     */
-    public function _ormUser()
-    {
-        $fullClass = UtilsService::getFullClassFromName('User');
-        return $fullClass::getById($this->_connection, $this->_userId);
     }
 
     /**
@@ -275,190 +221,6 @@ abstract class Dao implements \JsonSerializable
     }
 
     /**
-     * @return list<string>
-     */
-    private static function relationalWidgets(): array
-    {
-        return ['Choice', 'Choice multi', 'Choice tree', 'Choice tree multi', 'Choice sortable'];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function relationalJsonWidgets(): array
-    {
-        return ['Choice multi', 'Choice tree multi', 'Choice sortable'];
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private static function modelMatchesFromQuery(?string $sqlQuery): array
-    {
-        preg_match('/\bfrom\b\s*(\w+)/i', (string) $sqlQuery, $matches);
-
-        return $matches;
-    }
-
-    /**
-     * @return list<object>
-     */
-    private static function resultQueryDataFromQuery($connection, $sqlQuery): array
-    {
-        if (!$sqlQuery) {
-            return [];
-        }
-
-        $rows = $connection->executeQuery($sqlQuery)->fetchAllAssociative();
-
-        return array_map(static fn (array $row) => (object) $row, $rows);
-    }
-
-    /**
-     * @return list<object>
-     */
-    private static function resultModelDataFromQuery($connection, $sqlQuery): array
-    {
-        $matches = static::modelMatchesFromQuery($sqlQuery);
-        if (count($matches) != 2) {
-            return [];
-        }
-
-        $tableName = (new Slugify(['trim' => false]))->slugify($matches[1]);
-        $sqlQuery = str_replace($matches[0], "FROM $tableName", $sqlQuery);
-
-        return static::resultQueryDataFromQuery($connection, $sqlQuery);
-    }
-
-    /**
-     * @return list<object>
-     */
-    private static function resultModelsFromQuery($connection, $sqlQuery, $cmsService): array
-    {
-        $matches = static::modelMatchesFromQuery($sqlQuery);
-        if (count($matches) != 2 || !$cmsService) {
-            return [];
-        }
-
-        UtilsService::getModelFromName($matches[1], $connection);
-        $result = array_map(static function ($model) {
-            return (object) [
-                'key' => $model->className,
-                'value' => $model->title,
-            ];
-        }, $cmsService->getModels());
-
-        usort($result, static function ($a, $b) {
-            return strcmp($a->value, $b->value) > 0 ? 1 : 0;
-        });
-
-        return $result;
-    }
-
-    /**
-     * @param Connection $connection
-     * @param $id
-     * @return array|null
-     */
-    static public function getActiveByField(Connection $connection, $field, $value)
-    {
-        return static::active($connection, [
-            'whereSql' => "CAST(m.`$field` AS CHAR(255)) = ?",
-            'params' => [$value],
-            'oneOrNull' => 1,
-        ]);
-    }
-
-    /**
-     * @param Connection $connection
-     * @param $id
-     * @return array|null
-     */
-    static public function getActiveById(Connection $connection, $id)
-    {
-        return static::getActiveByField($connection, 'id', $id);
-    }
-
-    /**
-     * @param Connection $connection
-     * @param $slug
-     * @return array|null
-     */
-    static public function getActiveByTitle(Connection $connection, $title)
-    {
-        return static::getActiveByField($connection, 'title', $title);
-    }
-
-    /**
-     * @param Connection $connection
-     * @param $slug
-     * @return array|null
-     */
-    static public function getActiveBySlug(Connection $connection, $slug)
-    {
-        return static::getActiveByField($connection, '_slug', $slug);
-    }
-
-    /**
-     * @param Connection $connection
-     * @param array $options
-     * @return array|null
-     */
-    static public function active(Connection $connection, $options = [])
-    {
-        if (isset($options['whereSql'])) {
-            $options['whereSql'] .= ($options['whereSql'] ? ' AND ' : '') . 'm._status = 1';
-        } else {
-            $options['whereSql'] = 'm._status = 1';
-        }
-        return static::data($connection, $options);
-    }
-
-    /**
-     * @param Connection $connection
-     * @param $id
-     * @return array|null
-     */
-    static public function getByField(Connection $connection, $field, $value)
-    {
-        return static::data($connection, [
-            'whereSql' => "CAST(m.`$field` AS CHAR(255)) = ?",
-            'params' => [$value],
-            'oneOrNull' => 1,
-        ]);
-    }
-
-    /**
-     * @param Connection $connection
-     * @param $id
-     * @return array|null
-     */
-    static public function getById(Connection $connection, $id)
-    {
-        return static::getByField($connection, 'id', $id);
-    }
-
-    /**
-     * @param Connection $connection
-     * @param $slug
-     * @return array|null
-     */
-    static public function getByTitle(Connection $connection, $title)
-    {
-        return static::getByField($connection, 'title', $title);
-    }
-
-    /**
-     * @param Connection $connection
-     * @param $slug
-     * @return array|null
-     */
-    static public function getBySlug(Connection $connection, $slug)
-    {
-        return static::getByField($connection, '_slug', $slug);
-    }
-
-    /**
      * @param Connection $connection
      * @param array $options
      * @return array|null
@@ -520,7 +282,7 @@ abstract class Dao implements \JsonSerializable
         if ($options['includePreviousVersion']) {
             $sql .= $options['whereSql'] ? ' WHERE (' . $options['whereSql'] . ')' : '';
         } else {
-            $sql .= ' WHERE m._versionOrmId IS NULL ' . ($options['whereSql'] ? ' AND (' . $options['whereSql'] . ')' : '');
+            $sql .= ' WHERE (m._publishFrom IS NULL AND m._publishTo IS NULL) ' . ($options['whereSql'] ? ' AND (' . $options['whereSql'] . ')' : '');
         }
         $sql .= $options['groupby'] ? ' GROUP BY ' . $options['groupby'] : '';
         if ($options['sort']) {
@@ -565,41 +327,11 @@ abstract class Dao implements \JsonSerializable
 
     /**
      * @param array $options
-     */
-    protected function _beforeSave($options = [])
-    {
-        $saveVersion = $options['saveVersion'] ?? 0;
-        $doNotUpdateModified = $options['doNotUpdateModified'] ?? 0;
-        $doNotUpdateSlug = $options['doNotUpdateSlug'] ?? 0;
-        $draftName = $options['draftName'] ?? '';
-
-        if ($saveVersion && $this instanceof VersionInterface) {
-            if ($draftName) {
-                $this->saveDraft($draftName);
-            } else {
-                $this->saveVersion();
-            }
-        }
-
-        if (!$doNotUpdateModified) {
-            $this->_modified = date('Y-m-d H:i:s');
-        }
-
-        if (!$doNotUpdateSlug) {
-            $slugify = new Slugify(['trim' => false]);
-            $this->_slug = $slugify->slugify($this->title ?? '');
-        }
-    }
-
-    /**
-     * @param array $options
      * @return string|null
      * @throws \Doctrine\DBAL\Driver\Exception
      */
     public function save($options = [])
     {
-        $this->_beforeSave($options);
-
         /** @var Model $model */
         $model = static::getModel($this->_connection);
         $tableName = static::tableName($model);

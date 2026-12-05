@@ -10,7 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class WebController extends AbstractController
 {
     #[Route('/{path}', name: 'evilwife_web_catch_all', requirements: ['path' => '.*'], priority: -100)]
-    public function catchAll(Request $request, string $path = ''): Response
+    public function main(Request $request, string $path = ''): Response
     {
         return new Response(sprintf('EvilWife Web caught: /%s', $path));
     }
