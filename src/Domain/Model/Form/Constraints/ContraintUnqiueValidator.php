@@ -10,6 +10,12 @@ use Pozo\EvilWife\Domain\Repository\Dao;
 
 class ContraintUnqiueValidator extends ConstraintValidator
 {
+    /**
+     * Validate the value
+     * @param mixed $value
+     * @param Constraint $constraint
+     * @return void
+     */
     public function validate(mixed $value, Constraint $constraint): void
     {
         if ($value === null || $value === '') {
@@ -24,10 +30,17 @@ class ContraintUnqiueValidator extends ConstraintValidator
         }
     }
 
+    /**
+     * Validate the model
+     * @param mixed $value
+     * @param Constraint $constraint
+     * @return void
+     */
     public function validateModel(mixed $value, Constraint $constraint): void
     {
+        $models = ModelService::getInstance();
         $property = (string) $this->context->getPropertyName();
-        foreach (ModelService::service()->getModels() as $model) {
+        foreach ($models->getModels() as $model) {
 
             if ((string) $model->{$property} === (string) $value && (string) $model->id !== (string) $this->context->getObject()->id) {
                 $this->context->buildViolation($constraint->message)->addViolation();
@@ -35,6 +48,12 @@ class ContraintUnqiueValidator extends ConstraintValidator
         }
     }
 
+    /**
+     * Validate the DAO
+     * @param mixed $value
+     * @param Constraint $constraint
+     * @return void
+     */
     public function validateDAO(mixed $value, Constraint $constraint): void
     {
         $property = (string) $this->context->getPropertyName();
