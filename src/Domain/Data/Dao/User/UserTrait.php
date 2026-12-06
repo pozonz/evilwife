@@ -135,8 +135,9 @@ trait UserTrait
     }
 
     /**
-     * @param list<string> $plainCodes
-     * @return list<string>
+     * Replace the backup codes
+     * @param array $plainCodes
+     * @return array
      */
     public function replaceBackupCodes(array $plainCodes): array
     {
