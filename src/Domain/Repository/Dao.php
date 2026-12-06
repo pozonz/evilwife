@@ -5,7 +5,6 @@ namespace Pozo\EvilWife\Domain\Repository;
 use Cocur\Slugify\Slugify;
 use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
-use Pozo\EvilWife\Domain\Service\ModelService;
 use Pozo\EvilWife\Domain\Service\UtilsService;
 use Ramsey\Uuid\Uuid;
 
@@ -109,7 +108,7 @@ abstract class Dao implements \JsonSerializable
             return $json;
         }
 
-        foreach (array_keys(ModelService::columnsFromModel($model)) as $field) {
+        foreach (array_keys(UtilsService::columnsFromModel($model)) as $field) {
             $json->{$field} = $this->{$field};
         }
 
@@ -139,7 +138,7 @@ abstract class Dao implements \JsonSerializable
             return;
         }
 
-        foreach (array_keys(ModelService::columnsFromModel($model)) as $field) {
+        foreach (array_keys(UtilsService::columnsFromModel($model)) as $field) {
             if ($field === 'id' || !array_key_exists($field, $data)) {
                 continue;
             }
@@ -159,7 +158,7 @@ abstract class Dao implements \JsonSerializable
         $className = (new \ReflectionClass(static::class))->getShortName();
         $model = UtilsService::getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
-        $fields = array_keys(ModelService::columnsFromModel($model));
+        $fields = array_keys(UtilsService::columnsFromModel($model));
 
         $myClass = get_called_class();
         $implementedInterfaces = class_implements($myClass);
@@ -264,7 +263,7 @@ abstract class Dao implements \JsonSerializable
         $className = (new \ReflectionClass(static::class))->getShortName();
         $model = UtilsService::getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
-        $fields = array_keys(ModelService::columnsFromModel($model));
+        $fields = array_keys(UtilsService::columnsFromModel($model));
 
         $sql = '';
         $params = [];

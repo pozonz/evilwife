@@ -5,11 +5,14 @@ namespace Pozo\EvilWife\Domain\Service;
 use Cocur\Slugify\Slugify;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
+use Pozo\EvilWife\Domain\Repository\Dao;
 use Pozo\EvilWife\Domain\Repository\Sql;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
 
 class UtilsService
 {
+    public const FIELD_COLUMN = 'text COLLATE utf8mb4_unicode_ci DEFAULT NULL';
+
     /**
      * @param $className
      * @return string|null
@@ -106,7 +109,36 @@ class UtilsService
         if (!$sql->exists()) {
             $sql->create();
         }
-        $sql->sync(ModelService::columnsFromModel($model));
+        $sql->sync(self::columnsFromModel($model));
+    }
+
+    /**
+     * @param Model $model
+     * @return array<string, string>
+     */
+    public static function columnsFromModel(Model $model): array
+    {
+        $columns = [];
+        foreach ((new \ReflectionClass(Dao::class))->getProperties() as $property) {
+            $comment = $property->getDocComment();
+            if (!is_string($comment) || !preg_match('/#pz(\ )+(.*)/', $comment, $matches)) {
+                continue;
+            }
+            $columns[$property->getName()] = $matches[2];
+        }
+
+        foreach ($model->fields as $field) {
+            if (!$field instanceof ModelField) {
+                continue;
+            }
+            $name = $field->field;
+            if (!preg_match('/^[a-z][A-Za-z0-9]*$/', $name) || isset($columns[$name])) {
+                continue;
+            }
+            $columns[$name] = self::FIELD_COLUMN;
+        }
+
+        return $columns;
     }
 
     /**
@@ -170,7 +202,7 @@ PHP;
                 $unique = true;
                 $attributes .= "    #[ContraintUnqiue]\n";
             }
-            $column = ModelService::FIELD_COLUMN;
+            $column = self::FIELD_COLUMN;
             $properties .= <<<PHP
 
     /**
