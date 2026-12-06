@@ -31,7 +31,7 @@ class ModelService
     private static ?self $instance = null;
 
     public function __construct(
-        private readonly SerializerInterface $serializer,
+        public readonly SerializerInterface $serializer,
         private readonly ?Connection $connection = null,
         private readonly ?FormFactoryInterface $forms = null,
         private readonly ?ValidatorInterface $validator = null,
@@ -42,11 +42,6 @@ class ModelService
     public static function getInstance(): self
     {
         return self::$instance ??= new self(self::getSerializer());
-    }
-
-    public function serializer(): SerializerInterface
-    {
-        return $this->serializer;
     }
 
     private static function getSerializer(): SerializerInterface

@@ -203,7 +203,7 @@ PHP;
      */
     private function jsonSource(Model $model): string
     {
-        return ModelService::getInstance()->serializer()->serialize($model, 'json', [
+        return ModelService::getInstance()->serializer->serialize($model, 'json', [
             JsonEncode::OPTIONS => JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
         ]) . "\n";
     }
