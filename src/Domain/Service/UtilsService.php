@@ -2,8 +2,10 @@
 
 namespace Pozo\EvilWife\Domain\Service;
 
+use Cocur\Slugify\Slugify;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
+use Pozo\EvilWife\Domain\Repository\Sql;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
 
 class UtilsService
@@ -101,6 +103,22 @@ class UtilsService
 
         $jsonFile = $generated . '/' . $className . '.json';
         file_put_contents($jsonFile, $this->jsonSource($model));
+    }
+
+    /**
+     * Sync the table with the model
+     * @param Model $model
+     * @return void
+     */
+    public function syncTable(Model $model): void
+    {
+        $models = ModelService::getInstance();
+        $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
+        $sql = new Sql($models->connection(), $tableName);
+        if (!$sql->exists()) {
+            $sql->create();
+        }
+        $sql->sync($models->columnsFromModel($model));
     }
 
     /**

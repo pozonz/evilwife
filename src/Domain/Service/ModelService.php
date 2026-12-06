@@ -2,13 +2,11 @@
 
 namespace Pozo\EvilWife\Domain\Service;
 
-use Cocur\Slugify\Slugify;
 use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
 use Pozo\EvilWife\Domain\Model\Form\ModelForm;
 use Pozo\EvilWife\Domain\Repository\Dao;
-use Pozo\EvilWife\Domain\Repository\Sql;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -42,6 +40,11 @@ class ModelService
     public static function getInstance(): self
     {
         return self::$instance ??= new self(self::getSerializer());
+    }
+
+    public function connection(): ?Connection
+    {
+        return $this->connection;
     }
 
     private static function getSerializer(): SerializerInterface
@@ -156,21 +159,6 @@ class ModelService
         }
 
         return $schema;
-    }
-
-    /**
-     * Sync the table with the model
-     * @param Model $model
-     * @return void
-     */
-    public function syncTable(Model $model): void
-    {
-        $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
-        $sql = new Sql($this->connection, $tableName);
-        if (!$sql->exists()) {
-            $sql->create();
-        }
-        $sql->sync($this->columnsFromModel($model));
     }
 
     /**

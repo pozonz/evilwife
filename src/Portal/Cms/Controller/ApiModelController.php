@@ -57,7 +57,7 @@ class ApiModelController extends AbstractController
         if (!$errors && is_array($data)) {
             $model = $this->models->unserialize($data, Model::class);
             UtilsService::getInstance()->writeDao($model);
-            $this->models->syncTable($model);
+            UtilsService::getInstance()->syncTable($model);
         }
 
         return $this->json([
