@@ -39,7 +39,7 @@ class ContraintUnqiueValidator extends ConstraintValidator
     public function validateModel(mixed $value, Constraint $constraint): void
     {
         $property = (string) $this->context->getPropertyName();
-        foreach (UtilsService::getInstance()->getModels() as $model) {
+        foreach (UtilsService::getModels() as $model) {
 
             if ((string) $model->{$property} === (string) $value && (string) $model->id !== (string) $this->context->getObject()->id) {
                 $this->context->buildViolation($constraint->message)->addViolation();

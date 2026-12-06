@@ -32,7 +32,7 @@ class ApiModelController extends AbstractController
 
         return $this->json([
             'schema' => $this->models->formToSchema($form),
-            'data' => UtilsService::getInstance()->getModelById($modelId),
+            'data' => UtilsService::getModelById($modelId),
         ]);
     }
 
@@ -56,8 +56,8 @@ class ApiModelController extends AbstractController
 
         if (!$errors && is_array($data)) {
             $model = $this->models->unserialize($data, Model::class);
-            UtilsService::getInstance()->writeDao($model);
-            UtilsService::getInstance()->syncTable($model);
+            UtilsService::writeDao($model);
+            UtilsService::syncTable($model);
         }
 
         return $this->json([

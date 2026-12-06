@@ -106,7 +106,7 @@ abstract class Dao implements \JsonSerializable
         $json = new \stdClass();
 
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = UtilsService::getInstance()->getModelByClass($className);
+        $model = UtilsService::getModelByClass($className);
         if (!$model instanceof Model) {
             return $json;
         }
@@ -137,7 +137,7 @@ abstract class Dao implements \JsonSerializable
     {
         $models = ModelService::getInstance();
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = UtilsService::getInstance()->getModelByClass($className);
+        $model = UtilsService::getModelByClass($className);
         if (!$model instanceof Model) {
             return;
         }
@@ -161,7 +161,7 @@ abstract class Dao implements \JsonSerializable
     {
         $models = ModelService::getInstance();
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = UtilsService::getInstance()->getModelByClass($className);
+        $model = UtilsService::getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
         $fields = array_keys($models->columnsFromModel($model));
 
@@ -267,7 +267,7 @@ abstract class Dao implements \JsonSerializable
     {
         $models = ModelService::getInstance();
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = UtilsService::getInstance()->getModelByClass($className);
+        $model = UtilsService::getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
         $fields = array_keys($models->columnsFromModel($model));
 
@@ -329,7 +329,7 @@ abstract class Dao implements \JsonSerializable
     public function delete($options = [])
     {
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = UtilsService::getInstance()->getModelByClass($className);
+        $model = UtilsService::getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
 
         $sql = "DELETE FROM `{$tableName}` WHERE id = ?";

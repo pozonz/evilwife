@@ -10,23 +10,11 @@ use Symfony\Component\Serializer\Encoder\JsonEncode;
 
 class UtilsService
 {
-    private static ?self $instance = null;
-
-    public function __construct()
-    {
-        self::$instance = $this;
-    }
-
-    public static function getInstance(): self
-    {
-        return self::$instance ??= new self();
-    }
-
     /**
      * @param $className
      * @return string|null
      */
-    static public function getFullClass($className)
+    public static function getFullClass($className)
     {
         $fullClassNames = [
             "\\App\\Domain\\Data\\Dao\\{$className}\\{$className}",
@@ -40,9 +28,9 @@ class UtilsService
         return null;
     }
 
-    public function getModelByClass(string $className): ?Model
+    public static function getModelByClass(string $className): ?Model
     {
-        $models = $this->getModels();
+        $models = self::getModels();
         foreach ($models as $model) {
             if ($model->className === $className) {
                 return $model;
@@ -51,9 +39,9 @@ class UtilsService
         return null;
     }
 
-    public function getModelById(string $id): ?Model
+    public static function getModelById(string $id): ?Model
     {
-        $models = $this->getModels();
+        $models = self::getModels();
         foreach ($models as $model) {
             if ($model->id === $id) {
                 return $model;
@@ -62,10 +50,10 @@ class UtilsService
         return null;
     }
 
-    public function getModels(): array
+    public static function getModels(): array
     {
         $models = [];
-        foreach (glob($this->daoDir('*') . '/Generated/*.json') as $path) {
+        foreach (glob(self::daoDir('*') . '/Generated/*.json') as $path) {
             $data = json_decode(file_get_contents($path), true);
             if (!is_array($data)) {
                 continue;
@@ -80,14 +68,14 @@ class UtilsService
      * @param Model $model
      * @return void
      */
-    public function writeDao(Model $model): void
+    public static function writeDao(Model $model): void
     {
         $className = $model->className;
         if (!preg_match('/^[A-Z][A-Za-z0-9]*$/', $className)) {
             return;
         }
 
-        $base = $this->daoDir($className);
+        $base = self::daoDir($className);
         $generated = $base . '/Generated';
         if (!is_dir($generated)) {
             mkdir($generated, 0775, true);
@@ -95,14 +83,14 @@ class UtilsService
 
         $classFile = $base . '/' . $className . '.php';
         if (!is_file($classFile)) {
-            file_put_contents($classFile, $this->daoSource($className));
+            file_put_contents($classFile, self::daoSource($className));
         }
 
         $ormFile = $generated . '/' . $className . 'ORM.php';
-        file_put_contents($ormFile, $this->ormSource($model));
+        file_put_contents($ormFile, self::ormSource($model));
 
         $jsonFile = $generated . '/' . $className . '.json';
-        file_put_contents($jsonFile, $this->jsonSource($model));
+        file_put_contents($jsonFile, self::jsonSource($model));
     }
 
     /**
@@ -110,7 +98,7 @@ class UtilsService
      * @param Model $model
      * @return void
      */
-    public function syncTable(Model $model): void
+    public static function syncTable(Model $model): void
     {
         $models = ModelService::getInstance();
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
@@ -126,7 +114,7 @@ class UtilsService
      * @param string $className
      * @return string
      */
-    private function daoDir(string $className): string
+    private static function daoDir(string $className): string
     {
         return dirname(__DIR__) . '/Data/Dao/' . $className;
     }
@@ -136,7 +124,7 @@ class UtilsService
      * @param string $className
      * @return string
      */
-    private function daoSource(string $className): string
+    private static function daoSource(string $className): string
     {
         return <<<PHP
 <?php
@@ -157,7 +145,7 @@ PHP;
      * @param Model $model
      * @return string
      */
-    private function ormSource(Model $model): string
+    private static function ormSource(Model $model): string
     {
         $className = $model->className;
         $properties = '';
@@ -219,7 +207,7 @@ PHP;
      * @param Model $model
      * @return string
      */
-    private function jsonSource(Model $model): string
+    private static function jsonSource(Model $model): string
     {
         return ModelService::getInstance()->serializer->serialize($model, 'json', [
             JsonEncode::OPTIONS => JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,

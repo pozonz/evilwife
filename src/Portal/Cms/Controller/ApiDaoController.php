@@ -26,7 +26,7 @@ class ApiDaoController extends AbstractController
     #[Route('/manage/api/dao/{modelId}/{daoId}/schema', name: 'manage_dao_schema', requirements: ['modelId' => '[a-z0-9-]*', 'id' => '\d+'])]
     public function schema(string $modelId, int $daoId): Response
     {
-        $model = UtilsService::getInstance()->getModelById($modelId);
+        $model = UtilsService::getModelById($modelId);
         $form = $this->createForm(DAOForm::class, null, [
             'fields' => $model->fields,
             'csrf_protection' => false,
@@ -43,7 +43,7 @@ class ApiDaoController extends AbstractController
     #[Route('/manage/api/dao/{modelId}/validate', name: 'manage_dao_validate', requirements: ['modelId' => '[a-z0-9-]*'])]
     public function validate(string $modelId, Request $request): Response
     {
-        $model = UtilsService::getInstance()->getModelById($modelId);
+        $model = UtilsService::getModelById($modelId);
         $class = $model ? UtilsService::getFullClass($model->className) : null;
         if (!$class) {
             throw new \Exception('Model not found');
@@ -61,7 +61,7 @@ class ApiDaoController extends AbstractController
     #[Route('/manage/api/dao/{modelId}/save', name: 'manage_dao_save', requirements: ['modelId' => '[a-z0-9-]*'])]
     public function save(string $modelId, Request $request): Response
     {
-        $model = UtilsService::getInstance()->getModelById($modelId);
+        $model = UtilsService::getModelById($modelId);
         $class = $model ? UtilsService::getFullClass($model->className) : null;
         if (!$class) {
             throw new \Exception('Model not found');
