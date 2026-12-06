@@ -139,7 +139,9 @@ class ModelService
     }
 
     /**
-     * @return array<string, mixed>
+     * Convert a form to a schema
+     * @param FormInterface $form
+     * @return array
      */
     public function formToSchema(FormInterface $form): array
     {
@@ -191,6 +193,11 @@ class ModelService
         return $schema;
     }
 
+    /**
+     * Sync the table with the model
+     * @param Model $model
+     * @return void
+     */
     public function syncTable(Model $model): void
     {
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
@@ -198,18 +205,14 @@ class ModelService
         if (!$sql->exists()) {
             $sql->create();
         }
-        $sql->sync($this->columnsFrom($model));
+        $sql->sync($this->columnsFromModel($model));
     }
 
     /**
-     * Column map for the table, taken from the model just saved.
-     * The generated ORM class is not loaded: opcache keeps the previously
-     * compiled class for the rest of this request, so a model that already
-     * has a class file would sync the old columns until the next save.
-     *
+     * @param Model $model
      * @return array<string, string>
      */
-    private function columnsFrom(Model $model): array
+    public function columnsFromModel(Model $model): array
     {
         $columns = [];
         foreach ((new \ReflectionClass(Dao::class))->getProperties() as $property) {

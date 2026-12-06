@@ -5,7 +5,6 @@ namespace Pozo\EvilWife\Domain\Repository;
 use Cocur\Slugify\Slugify;
 use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
-use Pozo\EvilWife\Domain\Model\Dto\ModelField;
 use Pozo\EvilWife\Domain\Service\ModelService;
 use Pozo\EvilWife\Domain\Service\UtilsService;
 use Ramsey\Uuid\Uuid;
@@ -74,6 +73,7 @@ abstract class Dao implements \JsonSerializable
     public function __construct(Connection $connection)
     {
         $this->_connection = $connection;
+
         $this->_uniqid = $this->_uniqid ?: Uuid::uuid4()->toString();
         $this->_status = 1;
         $this->_rank = 0;
@@ -81,6 +81,12 @@ abstract class Dao implements \JsonSerializable
         $this->_modified = date('Y-m-d H:i:s');
     }
 
+    /**
+     * @param Connection $connection
+     * @param int $id
+     * @return array|null
+     * @throws \Doctrine\DBAL\Driver\Exception
+     */
     static public function getById(Connection $connection, $id)
     {
         return static::data($connection, [
@@ -90,17 +96,22 @@ abstract class Dao implements \JsonSerializable
         ]);
     }
 
+    /**
+     * @return \stdClass
+     */
     public function jsonSerialize(): \stdClass
     {
+        $models = ModelService::getInstance();
+
         $json = new \stdClass();
 
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = ModelService::getInstance()->getModelByClass($className);
+        $model = $models->getModelByClass($className);
         if (!$model instanceof Model) {
             return $json;
         }
 
-        foreach (array_keys(static::tableColumns($model)) as $field) {
+        foreach (array_keys($models->columnsFromModel($model)) as $field) {
             $json->{$field} = $this->{$field};
         }
 
@@ -119,64 +130,40 @@ abstract class Dao implements \JsonSerializable
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array $data
+     * @return void
      */
     public function unserialize(array $data): void
     {
-        // foreach (array_keys($this->_getReflectionData()->fields) as $field) {
-        //     if ($field === 'id' || !array_key_exists($field, $data)) {
-        //         continue;
-        //     }
-        //     $value = $data[$field];
-        //     $this->{$field} = is_array($value) ? json_encode(array_values($value)) : $value;
-        // }
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private static function tableColumns(Model $model): array
-    {
-        $columns = [];
-        $reflection = new \ReflectionClass(get_called_class());
-        do {
-            foreach ($reflection->getProperties() as $property) {
-                $name = $property->getName();
-                if ($name !== 'id' && !str_starts_with($name, '_')) {
-                    continue;
-                }
-                $comment = $property->getDocComment();
-                if (!is_string($comment) || !preg_match('/#pz(\ )+(.*)/', $comment, $matches)) {
-                    continue;
-                }
-                $columns[$name] = $matches[2];
-            }
-            $reflection = $reflection->getParentClass();
-        } while ($reflection);
-
-        foreach ($model->fields as $field) {
-            if (!$field instanceof ModelField || $field->field === '') {
-                continue;
-            }
-            $columns[$field->field] = 'text COLLATE utf8mb4_unicode_ci NULL';
+        $models = ModelService::getInstance();
+        $className = (new \ReflectionClass(static::class))->getShortName();
+        $model = $models->getModelByClass($className);
+        if (!$model instanceof Model) {
+            return;
         }
 
-        return $columns;
+        foreach (array_keys($models->columnsFromModel($model)) as $field) {
+            if ($field === 'id' || !array_key_exists($field, $data)) {
+                continue;
+            }
+            $value = $data[$field];
+            $this->{$field} = is_array($value) ? json_encode(array_values($value)) : $value;
+        }
     }
 
     /**
      * @param Connection $connection
      * @param array $options
      * @return array|null
+     * @throws \Doctrine\DBAL\Driver\Exception
      */
     static public function data(Connection $connection, $options = [])
     {
-        /** @var Model $model */
+        $models = ModelService::getInstance();
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = ModelService::getInstance()->getModelByClass($className);
+        $model = $models->getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
-
-        $fields = array_keys(static::tableColumns($model));
+        $fields = array_keys($models->columnsFromModel($model));
 
         $myClass = get_called_class();
         $implementedInterfaces = class_implements($myClass);
@@ -273,17 +260,16 @@ abstract class Dao implements \JsonSerializable
 
     /**
      * @param array $options
-     * @return string|null
+     * @return int|null
      * @throws \Doctrine\DBAL\Driver\Exception
      */
     public function save($options = [])
     {
-        /** @var Model $model */
+        $models = ModelService::getInstance();
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = ModelService::getInstance()->getModelByClass($className);
+        $model = $models->getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
-
-        $fields = array_keys(static::tableColumns($model));
+        $fields = array_keys($models->columnsFromModel($model));
 
         $sql = '';
         $params = [];
@@ -294,7 +280,7 @@ abstract class Dao implements \JsonSerializable
             $part2 = ' VALUES (';
             foreach ($fields as $field) {
                 if ($field == 'id') {
-//                    continue;
+                   continue;
                 }
 
                 $part1 .= "`$field`, ";
@@ -336,13 +322,15 @@ abstract class Dao implements \JsonSerializable
     }
 
     /**
-     * @return mixed
+     * @param array $options
+     * @return int|null
+     * @throws \Doctrine\DBAL\Driver\Exception
      */
     public function delete($options = [])
     {
-        /** @var Model $model */
+        $models = ModelService::getInstance();       
         $className = (new \ReflectionClass(static::class))->getShortName();
-        $model = ModelService::getInstance()->getModelByClass($className);
+        $model = $models->getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
 
         $sql = "DELETE FROM `{$tableName}` WHERE id = ?";

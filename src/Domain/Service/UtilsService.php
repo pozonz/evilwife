@@ -34,7 +34,7 @@ class UtilsService
         return end($array);
     }
 
-        /**
+    /**
      * @param $className
      * @param $connection
      * @return mixed|null
