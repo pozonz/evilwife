@@ -54,20 +54,15 @@ class ModelService
         );
     }
 
-    public function modelFromClass(string $className): ?Model
+    public function getModelByClass(string $className): ?Model
     {
-        $path = $this->daoDir($className) . '/Generated/' . $className . '.json';
-        if (!is_file($path)) {
-            return null;
+        $models = $this->getModels();
+        foreach ($models as $model) {
+            if ($model->className === $className) {
+                return $model;
+            }
         }
-
-        $json = file_get_contents($path);
-        $data = json_decode($json, true);
-        if (!is_array($data)) {
-            return null;
-        }
-
-        return $this->unserialize($data, Model::class);
+        return null;
     }
 
     public function getModelById(string $id): ?Model

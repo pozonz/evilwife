@@ -84,9 +84,9 @@ abstract class Dao implements \JsonSerializable
     static public function getById(Connection $connection, $id)
     {
         return static::data($connection, [
-            'whereSql' => 'id = ?',
+            'whereSql' => 'm.id = ?',
             'params' => [$id],
-            'oneOrNull' => true,
+            'oneOrNull' => 1,
         ]);
     }
 
@@ -96,14 +96,14 @@ abstract class Dao implements \JsonSerializable
     public function jsonSerialize()
     {
         $json = new \stdClass();
-
+        
         $data = $this->_getReflectionData();
-
+        
         $fields = array_keys($data->fields);
         foreach ($fields as $field) {
             $json->{$field} = $this->{$field};
         }
-
+        
         foreach ($data->methods as $method) {
             $methodName = $method->getName();
             if (strpos($methodName, '_json') === 0) {
@@ -132,47 +132,6 @@ abstract class Dao implements \JsonSerializable
     }
 
     /**
-     * @return object
-     */
-    public function _getReflectionData()
-    {
-        $properties = [];
-        $methods = [];
-
-        $rc = $this->_getReflectionClass();
-        do {
-            $properties = array_merge($rc->getProperties(), $properties);
-            $methods = array_merge($rc->getMethods(), $methods);
-
-            $rc = $rc->getParentClass();
-        } while ($rc);
-
-        $fields = [];
-        foreach ($properties as $property) {
-            $comment = $property->getDocComment();
-            preg_match('/#pz(\ )+(.*)/', $comment, $matches);
-            if (count($matches) == 3) {
-                $fields[$property->getName()] = $matches[2];
-            }
-        }
-
-        return (object)[
-            'properties' => $properties,
-            'methods' => $methods,
-            'fields' => $fields,
-        ];
-    }
-
-    /**
-     * @return \ReflectionClass
-     * @throws \ReflectionException
-     */
-    public function _getReflectionClass()
-    {
-        return new \ReflectionClass(get_called_class());
-    }
-
-    /**
      * @param $connection
      * @return mixed
      */
@@ -180,12 +139,7 @@ abstract class Dao implements \JsonSerializable
     {
         $className = UtilsService::basename(get_called_class());
 
-        return ModelService::service()->modelFromClass($className);
-    }
-
-    private static function tableName(Model $model): string
-    {
-        return (new Slugify(['trim' => false]))->slugify($model->className, '_');
+        return ModelService::service()->getModelByClass($className);
     }
 
     /**
@@ -229,7 +183,8 @@ abstract class Dao implements \JsonSerializable
     {
         /** @var Model $model */
         $model = static::getModel($connection);
-        $tableName = static::tableName($model);
+        $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
+
         $fields = array_keys(static::tableColumns($model));
 
         $myClass = get_called_class();
@@ -334,7 +289,8 @@ abstract class Dao implements \JsonSerializable
     {
         /** @var Model $model */
         $model = static::getModel($this->_connection);
-        $tableName = static::tableName($model);
+        $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
+
         $fields = array_keys(static::tableColumns($model));
 
         $sql = '';
@@ -379,14 +335,6 @@ abstract class Dao implements \JsonSerializable
                 $this->id = $this->_connection->lastInsertId();
             }
 
-            if (method_exists($this, 'updateManageSearchList')) {
-                $this->updateManageSearchList();
-            }
-
-            if (method_exists($this, 'updateSiteSearchList')) {
-                $this->updateSiteSearchList();
-            }
-
             return $this->id;
         } catch (\Exception $ex) {
             die($ex->getMessage());
@@ -400,17 +348,9 @@ abstract class Dao implements \JsonSerializable
      */
     public function delete($options = [])
     {
-        if (method_exists($this, 'deleteManageSearchList')) {
-            $this->deleteManageSearchList($this->id);
-        }
-
-        if (method_exists($this, 'deleteSiteSearchList')) {
-            $this->deleteSiteSearchList($this->id);
-        }
-
         /** @var Model $model */
         $model = static::getModel($this->_connection);
-        $tableName = static::tableName($model);
+        $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
 
         $sql = "DELETE FROM `{$tableName}` WHERE id = ?";
         return $this->_connection->executeStatement($sql, [$this->id]);
