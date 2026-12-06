@@ -8,7 +8,7 @@ class UtilsService
      * @param $className
      * @return string|null
      */
-    static public function getFullClassFromName($className)
+    static public function getFullFromClass($className)
     {
         $fullClassNames = [
             "\\App\\Domain\\Data\\Dao\\{$className}\\{$className}",

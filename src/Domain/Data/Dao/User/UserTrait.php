@@ -20,7 +20,7 @@ trait UserTrait
 
     public function isEqualTo(UserInterface $user): bool
     {
-        $fullClass = UtilsService::getFullClassFromName('User');
+        $fullClass = UtilsService::getFullFromClass('User');
         if (!($user instanceof $fullClass)) {
             return false;
         }
