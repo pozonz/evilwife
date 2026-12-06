@@ -31,7 +31,7 @@ class ApiModelController extends AbstractController
         ]);
 
         return $this->json([
-            'schema' => $this->models->formToSchema($form),
+            'schema' => ModelService::formToSchema($form),
             'data' => UtilsService::getModelById($modelId),
         ]);
     }

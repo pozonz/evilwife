@@ -101,8 +101,6 @@ abstract class Dao implements \JsonSerializable
      */
     public function jsonSerialize(): \stdClass
     {
-        $models = ModelService::getInstance();
-
         $json = new \stdClass();
 
         $className = (new \ReflectionClass(static::class))->getShortName();
@@ -111,7 +109,7 @@ abstract class Dao implements \JsonSerializable
             return $json;
         }
 
-        foreach (array_keys($models->columnsFromModel($model)) as $field) {
+        foreach (array_keys(ModelService::columnsFromModel($model)) as $field) {
             $json->{$field} = $this->{$field};
         }
 
@@ -135,14 +133,13 @@ abstract class Dao implements \JsonSerializable
      */
     public function unserialize(array $data): void
     {
-        $models = ModelService::getInstance();
         $className = (new \ReflectionClass(static::class))->getShortName();
         $model = UtilsService::getModelByClass($className);
         if (!$model instanceof Model) {
             return;
         }
 
-        foreach (array_keys($models->columnsFromModel($model)) as $field) {
+        foreach (array_keys(ModelService::columnsFromModel($model)) as $field) {
             if ($field === 'id' || !array_key_exists($field, $data)) {
                 continue;
             }
@@ -159,11 +156,10 @@ abstract class Dao implements \JsonSerializable
      */
     static public function data(Connection $connection, $options = [])
     {
-        $models = ModelService::getInstance();
         $className = (new \ReflectionClass(static::class))->getShortName();
         $model = UtilsService::getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
-        $fields = array_keys($models->columnsFromModel($model));
+        $fields = array_keys(ModelService::columnsFromModel($model));
 
         $myClass = get_called_class();
         $implementedInterfaces = class_implements($myClass);
@@ -265,11 +261,10 @@ abstract class Dao implements \JsonSerializable
      */
     public function save($options = [])
     {
-        $models = ModelService::getInstance();
         $className = (new \ReflectionClass(static::class))->getShortName();
         $model = UtilsService::getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
-        $fields = array_keys($models->columnsFromModel($model));
+        $fields = array_keys(ModelService::columnsFromModel($model));
 
         $sql = '';
         $params = [];

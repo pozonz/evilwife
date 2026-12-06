@@ -35,7 +35,7 @@ class ApiDaoController extends AbstractController
         $class = UtilsService::getFullClass($model->className);
 
         return $this->json([
-            'schema' => $this->models->formToSchema($form),
+            'schema' => ModelService::formToSchema($form),
             'data' => $class ? $class::getById($this->connection, $daoId) : null,
         ]);
     }

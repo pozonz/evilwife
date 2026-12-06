@@ -106,7 +106,7 @@ class UtilsService
         if (!$sql->exists()) {
             $sql->create();
         }
-        $sql->sync($models->columnsFromModel($model));
+        $sql->sync(ModelService::columnsFromModel($model));
     }
 
     /**

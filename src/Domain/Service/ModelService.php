@@ -111,7 +111,7 @@ class ModelService
      * @param FormInterface $form
      * @return array
      */
-    public function formToSchema(FormInterface $form): array
+    public static function formToSchema(FormInterface $form): array
     {
         $config = $form->getConfig();
         $schema = [
@@ -144,14 +144,14 @@ class ModelService
             $schema['allow_delete'] = (bool) $config->getOption('allow_delete');
             $prototype = $form->getConfig()->getAttribute('prototype');
             if ($prototype instanceof FormInterface) {
-                $schema['entry'] = $this->formToSchema($prototype);
+                $schema['entry'] = self::formToSchema($prototype);
             }
         }
 
         if ('collection' !== $schema['type']) {
             $children = [];
             foreach ($form->all() as $child) {
-                $children[$child->getName()] = $this->formToSchema($child);
+                $children[$child->getName()] = self::formToSchema($child);
             }
             if ($children) {
                 $schema['fields'] = $children;
@@ -165,7 +165,7 @@ class ModelService
      * @param Model $model
      * @return array<string, string>
      */
-    public function columnsFromModel(Model $model): array
+    public static function columnsFromModel(Model $model): array
     {
         $columns = [];
         foreach ((new \ReflectionClass(Dao::class))->getProperties() as $property) {
