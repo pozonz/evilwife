@@ -63,7 +63,7 @@ class DbService
      */
     public function active($className, $options = array())
     {
-        $fullClassName = UtilsService::getFullFromClass($className);
+        $fullClassName = UtilsService::getFullClass($className);
         return $fullClassName::active($this->_connection, $options);
     }
 
@@ -109,7 +109,7 @@ class DbService
      */
     public function data($className, $options = array())
     {
-        $fullClassName = UtilsService::getFullFromClass($className);
+        $fullClassName = UtilsService::getFullClass($className);
         return $fullClassName::data($this->_connection, $options);
     }
 }

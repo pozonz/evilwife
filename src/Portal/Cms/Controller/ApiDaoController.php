@@ -32,7 +32,7 @@ class ApiDaoController extends AbstractController
             'csrf_protection' => false,
         ]);
 
-        $class = UtilsService::getFullFromClass($model->className);
+        $class = UtilsService::getFullClass($model->className);
 
         return $this->json([
             'schema' => $this->models->formToSchema($form),
@@ -44,7 +44,7 @@ class ApiDaoController extends AbstractController
     public function validate(string $modelId, Request $request): Response
     {
         $model = UtilsService::getInstance()->getModelById($modelId);
-        $class = $model ? UtilsService::getFullFromClass($model->className) : null;
+        $class = $model ? UtilsService::getFullClass($model->className) : null;
         if (!$class) {
             throw new \Exception('Model not found');
         }
@@ -62,7 +62,7 @@ class ApiDaoController extends AbstractController
     public function save(string $modelId, Request $request): Response
     {
         $model = UtilsService::getInstance()->getModelById($modelId);
-        $class = $model ? UtilsService::getFullFromClass($model->className) : null;
+        $class = $model ? UtilsService::getFullClass($model->className) : null;
         if (!$class) {
             throw new \Exception('Model not found');
         }

@@ -18,7 +18,7 @@ class UserProvider implements UserProviderInterface
 
     public function loadUserByIdentifier(string $identifier): UserInterface
     {
-        $fullClass = UtilsService::getFullFromClass('User');
+        $fullClass = UtilsService::getFullClass('User');
         $user = $fullClass::data($this->connection, [
             'whereSql' => 'm.title = ? AND _status = 1',
             'params' => [$identifier],
