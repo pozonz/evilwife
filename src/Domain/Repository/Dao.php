@@ -90,27 +90,28 @@ abstract class Dao implements \JsonSerializable
         ]);
     }
 
-    /**
-     * @return \stdClass
-     */
-    public function jsonSerialize()
+    public function jsonSerialize(): \stdClass
     {
         $json = new \stdClass();
-        
-        $data = $this->_getReflectionData();
-        
-        $fields = array_keys($data->fields);
-        foreach ($fields as $field) {
+
+        $className = (new \ReflectionClass(static::class))->getShortName();
+        $model = ModelService::getInstance()->getModelByClass($className);
+        if (!$model instanceof Model) {
+            return $json;
+        }
+
+        foreach (array_keys(static::tableColumns($model)) as $field) {
             $json->{$field} = $this->{$field};
         }
-        
-        foreach ($data->methods as $method) {
+
+        foreach ((new \ReflectionClass($this))->getMethods() as $method) {
             $methodName = $method->getName();
-            if (strpos($methodName, '_json') === 0) {
-                $json->{$methodName} = $this->$methodName();
-                if ($json->{$methodName} instanceof \JsonSerializable) {
-                    $json->{$methodName} = $json->{$methodName}->jsonSerialize();
-                }
+            if (!str_starts_with($methodName, '_json')) {
+                continue;
+            }
+            $json->{$methodName} = $this->$methodName();
+            if ($json->{$methodName} instanceof \JsonSerializable) {
+                $json->{$methodName} = $json->{$methodName}->jsonSerialize();
             }
         }
 
@@ -122,24 +123,13 @@ abstract class Dao implements \JsonSerializable
      */
     public function unserialize(array $data): void
     {
-        foreach (array_keys($this->_getReflectionData()->fields) as $field) {
-            if ($field === 'id' || !array_key_exists($field, $data)) {
-                continue;
-            }
-            $value = $data[$field];
-            $this->{$field} = is_array($value) ? json_encode(array_values($value)) : $value;
-        }
-    }
-
-    /**
-     * @param $connection
-     * @return mixed
-     */
-    public static function getModel($connection)
-    {
-        $className = UtilsService::basename(get_called_class());
-
-        return ModelService::service()->getModelByClass($className);
+        // foreach (array_keys($this->_getReflectionData()->fields) as $field) {
+        //     if ($field === 'id' || !array_key_exists($field, $data)) {
+        //         continue;
+        //     }
+        //     $value = $data[$field];
+        //     $this->{$field} = is_array($value) ? json_encode(array_values($value)) : $value;
+        // }
     }
 
     /**
@@ -182,7 +172,8 @@ abstract class Dao implements \JsonSerializable
     static public function data(Connection $connection, $options = [])
     {
         /** @var Model $model */
-        $model = static::getModel($connection);
+        $className = (new \ReflectionClass(static::class))->getShortName();
+        $model = ModelService::getInstance()->getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
 
         $fields = array_keys(static::tableColumns($model));
@@ -288,7 +279,8 @@ abstract class Dao implements \JsonSerializable
     public function save($options = [])
     {
         /** @var Model $model */
-        $model = static::getModel($this->_connection);
+        $className = (new \ReflectionClass(static::class))->getShortName();
+        $model = ModelService::getInstance()->getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
 
         $fields = array_keys(static::tableColumns($model));
@@ -349,7 +341,8 @@ abstract class Dao implements \JsonSerializable
     public function delete($options = [])
     {
         /** @var Model $model */
-        $model = static::getModel($this->_connection);
+        $className = (new \ReflectionClass(static::class))->getShortName();
+        $model = ModelService::getInstance()->getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');
 
         $sql = "DELETE FROM `{$tableName}` WHERE id = ?";

@@ -39,7 +39,7 @@ class ModelService
         self::$instance = $this;
     }
 
-    public static function service(): self
+    public static function getInstance(): self
     {
         return self::$instance ??= new self(self::getSerializer());
     }
