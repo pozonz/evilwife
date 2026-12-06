@@ -73,6 +73,11 @@ class UtilsService
         return $models;
     }
 
+    /**
+     * Write the DAO source code
+     * @param Model $model
+     * @return void
+     */
     public function writeDao(Model $model): void
     {
         $className = $model->className;
@@ -93,23 +98,26 @@ class UtilsService
 
         $ormFile = $generated . '/' . $className . 'ORM.php';
         file_put_contents($ormFile, $this->ormSource($model));
-        clearstatcache(true, $ormFile);
-        if (function_exists('opcache_invalidate')) {
-            opcache_invalidate($ormFile, true);
-        }
-        file_put_contents(
-            $generated . '/' . $className . '.json',
-            ModelService::getInstance()->serializer()->serialize($model, 'json', [
-                JsonEncode::OPTIONS => JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
-            ]) . "\n"
-        );
+
+        $jsonFile = $generated . '/' . $className . '.json';
+        file_put_contents($jsonFile, $this->jsonSource($model));
     }
 
+    /**
+     * Get the DAO directory
+     * @param string $className
+     * @return string
+     */
     private function daoDir(string $className): string
     {
         return dirname(__DIR__) . '/Data/Dao/' . $className;
     }
 
+    /**
+     * Generate the DAO source code
+     * @param string $className
+     * @return string
+     */
     private function daoSource(string $className): string
     {
         return <<<PHP
@@ -126,6 +134,11 @@ class {$className} extends {$className}ORM
 PHP;
     }
 
+    /**
+     * Generate the ORM source code
+     * @param Model $model
+     * @return string
+     */
     private function ormSource(Model $model): string
     {
         $className = $model->className;
@@ -183,4 +196,15 @@ class {$className}ORM extends Dao
 PHP;
     }
 
+    /**
+     * Generate the JSON source code
+     * @param Model $model
+     * @return string
+     */
+    private function jsonSource(Model $model): string
+    {
+        return ModelService::getInstance()->serializer()->serialize($model, 'json', [
+            JsonEncode::OPTIONS => JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+        ]) . "\n";
+    }
 }
