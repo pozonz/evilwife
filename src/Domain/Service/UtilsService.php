@@ -2,8 +2,24 @@
 
 namespace Pozo\EvilWife\Domain\Service;
 
+use Pozo\EvilWife\Domain\Model\Dto\Model;
+use Pozo\EvilWife\Domain\Model\Dto\ModelField;
+use Symfony\Component\Serializer\Encoder\JsonEncode;
+
 class UtilsService
 {
+    private static ?self $instance = null;
+
+    public function __construct()
+    {
+        self::$instance = $this;
+    }
+
+    public static function getInstance(): self
+    {
+        return self::$instance ??= new self();
+    }
+
     /**
      * @param $className
      * @return string|null
@@ -83,7 +99,7 @@ class UtilsService
         }
         file_put_contents(
             $generated . '/' . $className . '.json',
-            ModelService::getInstance()->serializer->serialize($model, 'json', [
+            ModelService::getInstance()->serializer()->serialize($model, 'json', [
                 JsonEncode::OPTIONS => JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
             ]) . "\n"
         );
@@ -135,7 +151,7 @@ PHP;
                 $unique = true;
                 $attributes .= "    #[ContraintUnqiue]\n";
             }
-            $column = self::FIELD_COLUMN;
+            $column = ModelService::FIELD_COLUMN;
             $properties .= <<<PHP
 
     /**

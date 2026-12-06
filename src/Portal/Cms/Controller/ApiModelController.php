@@ -5,6 +5,7 @@ namespace Pozo\EvilWife\Portal\Cms\Controller;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Form\ModelForm;
 use Pozo\EvilWife\Domain\Service\ModelService;
+use Pozo\EvilWife\Domain\Service\UtilsService;
 use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,7 +32,7 @@ class ApiModelController extends AbstractController
 
         return $this->json([
             'schema' => $this->models->formToSchema($form),
-            'data' => $this->models->getModelById($modelId),
+            'data' => UtilsService::getInstance()->getModelById($modelId),
         ]);
     }
 
@@ -55,7 +56,7 @@ class ApiModelController extends AbstractController
 
         if (!$errors && is_array($data)) {
             $model = $this->models->unserialize($data, Model::class);
-            $this->models->writeDao($model);
+            UtilsService::getInstance()->writeDao($model);
             $this->models->syncTable($model);
         }
 

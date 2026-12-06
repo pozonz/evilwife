@@ -26,7 +26,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 class ModelService
 {
-    private const FIELD_COLUMN = 'text COLLATE utf8mb4_unicode_ci DEFAULT NULL';
+    public const FIELD_COLUMN = 'text COLLATE utf8mb4_unicode_ci DEFAULT NULL';
 
     private static ?self $instance = null;
 
@@ -42,6 +42,11 @@ class ModelService
     public static function getInstance(): self
     {
         return self::$instance ??= new self(self::getSerializer());
+    }
+
+    public function serializer(): SerializerInterface
+    {
+        return $this->serializer;
     }
 
     private static function getSerializer(): SerializerInterface

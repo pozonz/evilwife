@@ -2,7 +2,7 @@
 
 namespace Pozo\EvilWife\Domain\Model\Form\Constraints;
 
-use Pozo\EvilWife\Domain\Service\ModelService;
+use Pozo\EvilWife\Domain\Service\UtilsService;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
@@ -38,9 +38,8 @@ class ContraintUnqiueValidator extends ConstraintValidator
      */
     public function validateModel(mixed $value, Constraint $constraint): void
     {
-        $models = ModelService::getInstance();
         $property = (string) $this->context->getPropertyName();
-        foreach ($models->getModels() as $model) {
+        foreach (UtilsService::getInstance()->getModels() as $model) {
 
             if ((string) $model->{$property} === (string) $value && (string) $model->id !== (string) $this->context->getObject()->id) {
                 $this->context->buildViolation($constraint->message)->addViolation();
