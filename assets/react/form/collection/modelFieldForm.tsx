@@ -1,8 +1,13 @@
-import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
+import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import type { PointerEvent } from 'react';
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import useFormStore from '../store';
 import { getInfo, getType } from '../dom';
+
+const formControl = 'input, textarea, select, option, button, a, .ts-wrapper, .ts-dropdown';
+
+const isFormControl = (target: EventTarget | null) => target instanceof Element && target.closest(formControl) !== null;
 
 const row = ['widget', 'label', 'field', 'constraints'];
 const extra = ['sqlQuery'];
@@ -126,6 +131,12 @@ const Item = ({ itemKeys, fields }: { itemKeys: string[]; fields: any }) => {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: itemKeys[itemKeys.length - 1] });
     const modalId = `${id}-settings`;
     const className = 'field-item' + (String(value && value.widget).indexOf('Choice') === 0 ? ' is-choice' : '') + (isDragging ? ' is-dragging' : '');
+    const onPointerDown = (event: PointerEvent) => {
+        if (isFormControl(event.target)) {
+            return;
+        }
+        listeners?.onPointerDown?.(event);
+    };
 
     return (
         <div
@@ -134,6 +145,7 @@ const Item = ({ itemKeys, fields }: { itemKeys: string[]; fields: any }) => {
             style={{ transform: CSS.Transform.toString(transform), transition }}
             {...attributes}
             {...listeners}
+            onPointerDown={onPointerDown}
         >
             {row.map((name) => (
                 <Field key={name} itemKeys={itemKeys} name={name} fields={fields} />
