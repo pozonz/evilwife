@@ -5,6 +5,7 @@ namespace Pozo\EvilWife\Domain\Repository;
 use Cocur\Slugify\Slugify;
 use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
+use Pozo\EvilWife\Domain\Model\Dto\ModelField;
 use Pozo\EvilWife\Domain\Service\UtilsService;
 use Ramsey\Uuid\Uuid;
 
@@ -108,8 +109,21 @@ abstract class Dao implements \JsonSerializable
             return $json;
         }
 
+        $widgets = [];
+        foreach ($model->fields as $modelField) {
+            if ($modelField instanceof ModelField) {
+                $widgets[$modelField->field] = $modelField->widget;
+            }
+        }
+
         foreach (array_keys(UtilsService::columnsFromModel($model)) as $field) {
-            $json->{$field} = $this->{$field};
+            $value = $this->{$field};
+            if (($widgets[$field] ?? null) === 'Content blocks') {
+                $decoded = is_string($value) ? json_decode($value, true) : $value;
+                $json->{$field} = is_array($decoded) ? $decoded : [];
+                continue;
+            }
+            $json->{$field} = $value;
         }
 
         foreach ((new \ReflectionClass($this))->getMethods() as $method) {
@@ -279,7 +293,7 @@ abstract class Dao implements \JsonSerializable
 
                 $part1 .= "`$field`, ";
                 $part2 .= "?, ";
-                $params[] = $this->{$field};
+                $params[] = $this->storedValue($field);
             }
             $part1 = rtrim($part1, ', ') . ')';
             $part2 = rtrim($part2, ', ') . ')';
@@ -293,7 +307,7 @@ abstract class Dao implements \JsonSerializable
                     continue;
                 }
                 $sql .= "`$field` = ?, ";
-                $params[] = $this->{$field};
+                $params[] = $this->storedValue($field);
             }
             $sql = rtrim($sql, ', ') . ' WHERE id = ?';
             $params[] = $this->id;
@@ -313,6 +327,20 @@ abstract class Dao implements \JsonSerializable
         }
 
         return null;
+    }
+
+    /**
+     * @param string $field
+     * @return mixed
+     */
+    private function storedValue(string $field): mixed
+    {
+        $value = $this->{$field};
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /**

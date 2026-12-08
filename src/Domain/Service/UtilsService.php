@@ -3,9 +3,11 @@
 namespace Pozo\EvilWife\Domain\Service;
 
 use Cocur\Slugify\Slugify;
+use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
 use Pozo\EvilWife\Domain\Model\Dto\PageBlock;
+use Pozo\EvilWife\Domain\Model\Dto\PageBlockItem;
 use Pozo\EvilWife\Domain\Repository\Dao;
 use Pozo\EvilWife\Domain\Repository\Sql;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
@@ -90,6 +92,38 @@ class UtilsService
             $blocks[] = ModelService::getInstance()->unserialize($data, PageBlock::class);
         }
         return $blocks;
+    }
+
+    /**
+     * @return list<array{id: string, title: string, items: list<array<string, mixed>>}>
+     */
+    public static function pageBlockCatalog(?Connection $connection = null): array
+    {
+        $catalog = [];
+        foreach (self::getPageBlocks() as $block) {
+            $items = [];
+            foreach ($block->items as $item) {
+                if (!$item instanceof PageBlockItem || !preg_match('/^[a-z][A-Za-z0-9]*$/', $item->id)) {
+                    continue;
+                }
+                $entry = [
+                    'widget' => $item->widget,
+                    'title' => $item->title,
+                    'id' => $item->id,
+                ];
+                if ($connection && is_string($item->widget) && str_starts_with($item->widget, 'Choice') && is_string($item->sqlQuery) && trim($item->sqlQuery) !== '') {
+                    $entry['choices'] = self::choicesFromQuery($connection, $item->sqlQuery);
+                }
+                $items[] = $entry;
+            }
+            $catalog[] = [
+                'id' => $block->id,
+                'title' => $block->title,
+                'items' => $items,
+            ];
+        }
+
+        return $catalog;
     }
 
     public static function writePageBlock(PageBlock $block): void
@@ -199,6 +233,34 @@ class UtilsService
      * @param string $className
      * @return string
      */
+    /**
+     * @return list<array{label: string, value: string}>
+     */
+    private static function choicesFromQuery(Connection $connection, string $sql): array
+    {
+        try {
+            $rows = $connection->executeQuery($sql)->fetchAllAssociative();
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $choices = [];
+        foreach ($rows as $row) {
+            $lower = array_change_key_case($row, CASE_LOWER);
+            $value = $lower['key'] ?? $lower['id'] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            $label = $lower['value'] ?? $lower['title'] ?? $value;
+            $choices[] = [
+                'label' => (string) $label,
+                'value' => (string) $value,
+            ];
+        }
+
+        return $choices;
+    }
+
     private static function pageBlockDir(): string
     {
         return dirname(__DIR__) . '/Data/PageBlock';

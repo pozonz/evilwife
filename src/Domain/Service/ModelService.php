@@ -124,6 +124,10 @@ class ModelService
             $schema['attr'] = $attr;
         }
 
+        if ($config->hasOption('blocks') && is_array($config->getOption('blocks'))) {
+            $schema['blocks'] = $config->getOption('blocks');
+        }
+
         $choices = $config->getOption('choices');
         if (is_array($choices)) {
             $schema['choices'] = [];

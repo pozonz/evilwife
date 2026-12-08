@@ -29,6 +29,7 @@ class ApiDaoController extends AbstractController
         $model = UtilsService::getModelById($modelId);
         $form = $this->createForm(DAOForm::class, null, [
             'fields' => $model->fields,
+            'connection' => $this->connection,
             'csrf_protection' => false,
         ]);
 

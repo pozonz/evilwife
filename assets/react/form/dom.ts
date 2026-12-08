@@ -6,6 +6,7 @@ import { Checkbox } from './type/checkbox';
 import { Textarea } from './type/textarea';
 import { ModelFieldCollection } from './collection/modelFieldForm';
 import { PageBlockItemCollection } from './collection/pageBlockItemForm';
+import { ContentBlocks } from './type/contentBlocks';
 import { ComponentType } from 'react';
 
 export const getType = (field: any) => {
@@ -22,6 +23,7 @@ export const getType = (field: any) => {
         datetime: Text,
         model_field_form: ModelFieldCollection,
         page_block_item_form: PageBlockItemCollection,
+        content_blocks: ContentBlocks,
     };
     return (types[type as keyof typeof types] || Text) as ComponentType<{ keys: Array<string> }>;
 };
@@ -31,14 +33,17 @@ export const getInfo = (keys: Array<string>) => {
     const rootName = schema.name || '';
 
     keys.forEach((key) => {
+        if (!schema) {
+            return;
+        }
         if (schema.type === 'collection' && /^\d+$/.test(String(key))) {
             schema = schema.entry;
             return;
         }
-        schema = ((schema && schema.fields) || {})[key];
+        schema = (schema.fields || {})[key];
     });
     const last = keys[keys.length - 1];
-    if (schema.type === 'collection' && schema.entry?.type) {
+    if (schema && schema.type === 'collection' && schema.entry?.type) {
         schema = { ...schema, type: schema.entry.type };
     }
     if (schema && keys.some((key) => /^\d+$/.test(String(key))) && ['widget', 'label', 'field', 'constraints', 'title', 'id'].includes(last)) {

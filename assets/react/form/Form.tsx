@@ -38,7 +38,7 @@ export const Form = ({ schemaUrl, saveUrl, validateUrl }: { schemaUrl: string; s
                 
                 const Component = getType(fields[key]);
                 return (
-                    <div key={key} className={type === 'collection' ? 'col-12' : 'col-md-6'}>
+                    <div key={key} className={type === 'collection' || type === 'content_blocks' ? 'col-12' : 'col-md-6'}>
                         <Component keys={[key]} />
                     </div>
                 );

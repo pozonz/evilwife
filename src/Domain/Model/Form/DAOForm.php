@@ -2,11 +2,12 @@
 
 namespace Pozo\EvilWife\Domain\Model\Form;
 
+use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
+use Pozo\EvilWife\Domain\Service\UtilsService;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -27,7 +28,7 @@ class DAOForm extends AbstractType
             }
 
             $widget = (string) ($field->widget ?? 'Text');
-            $builder->add($field->field, $this->fieldType($widget), $this->fieldOptions($field, $widget));
+            $builder->add($field->field, $this->fieldType($widget), $this->fieldOptions($field, $widget, $options['connection'] ?? null));
         }
     }
 
@@ -35,15 +36,17 @@ class DAOForm extends AbstractType
     {
         $resolver->setDefaults([
             'fields' => [],
+            'connection' => null,
             'validation_groups' => false,
         ]);
         $resolver->setAllowedTypes('fields', 'array');
+        $resolver->setAllowedTypes('connection', ['null', Connection::class]);
     }
 
     private function fieldType(string $widget): string
     {
         return match ($widget) {
-            'Content blocks' => CollectionType::class,
+            'Content blocks' => ContentBlocksType::class,
             'Asset files picker', 'Asset picker', 'Text' => TextType::class,
             'Checkbox' => CheckboxType::class,
             'Choice', 'Choice multi', 'Choice sortable', 'Choice tree', 'Choice tree multi' => ChoiceType::class,
@@ -60,7 +63,7 @@ class DAOForm extends AbstractType
     /**
      * @return array<string, mixed>
      */
-    private function fieldOptions(ModelField $field, string $widget): array
+    private function fieldOptions(ModelField $field, string $widget, ?Connection $connection): array
     {
         $required = in_array('Required', $field->constraints, true);
         $label = $field->label;
@@ -80,7 +83,15 @@ class DAOForm extends AbstractType
             ];
         }
 
-        if (in_array($widget, ['Asset files picker', 'Content blocks', 'Multiple key value pair'], true)) {
+        if ($widget === 'Content blocks') {
+            return [
+                'label' => $label,
+                'required' => false,
+                'blocks' => UtilsService::pageBlockCatalog($connection),
+            ];
+        }
+
+        if (in_array($widget, ['Asset files picker', 'Multiple key value pair'], true)) {
             return [
                 'label' => $label,
                 'required' => false,

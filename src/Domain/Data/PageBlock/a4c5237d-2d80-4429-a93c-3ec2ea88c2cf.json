@@ -12,6 +12,12 @@
             "title": "Heading",
             "id": "heading",
             "sqlQuery": null
+        },
+        {
+            "widget": "Textarea",
+            "title": "Content",
+            "id": "content",
+            "sqlQuery": null
         }
     ]
 }
