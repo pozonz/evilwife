@@ -52,7 +52,11 @@ const useFormStore = create<FormStore>((set, get) => ({
     apply: () => {
         const { saveUrl, data } = get();
         api(saveUrl, 'POST', data, (response) => {
-            get().update({ errors: response.errors });
+            const next: { errors: any; data?: any } = { errors: response.errors };
+            if (response.data) {
+                next.data = response.data;
+            }
+            get().update(next);
         });
     },
     save: () => {

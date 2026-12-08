@@ -5,6 +5,7 @@ namespace Pozo\EvilWife\Domain\Service;
 use Cocur\Slugify\Slugify;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
+use Pozo\EvilWife\Domain\Model\Dto\PageBlock;
 use Pozo\EvilWife\Domain\Repository\Dao;
 use Pozo\EvilWife\Domain\Repository\Sql;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
@@ -51,6 +52,58 @@ class UtilsService
             }
         }
         return null;
+    }
+
+    public static function pageBlockFileName(string $title): string
+    {
+        $slug = (new Slugify())->slugify($title);
+        return $slug === '' ? '' : 'block-' . $slug . '.twig';
+    }
+
+    public static function getPageBlockById(string $id): ?PageBlock
+    {
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id)) {
+            return null;
+        }
+
+        $path = self::pageBlockDir() . '/' . $id . '.json';
+        if (!is_file($path)) {
+            return null;
+        }
+
+        $data = json_decode((string) file_get_contents($path), true);
+        if (!is_array($data)) {
+            return null;
+        }
+
+        return ModelService::getInstance()->unserialize($data, PageBlock::class);
+    }
+
+    public static function getPageBlocks(): array
+    {
+        $blocks = [];
+        foreach (glob(self::pageBlockDir() . '/*.json') ?: [] as $path) {
+            $data = json_decode((string) file_get_contents($path), true);
+            if (!is_array($data)) {
+                continue;
+            }
+            $blocks[] = ModelService::getInstance()->unserialize($data, PageBlock::class);
+        }
+        return $blocks;
+    }
+
+    public static function writePageBlock(PageBlock $block): void
+    {
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $block->id)) {
+            return;
+        }
+
+        $dir = self::pageBlockDir();
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+
+        file_put_contents($dir . '/' . $block->id . '.json', self::jsonSource($block));
     }
 
     public static function getModels(): array
@@ -146,6 +199,11 @@ class UtilsService
      * @param string $className
      * @return string
      */
+    private static function pageBlockDir(): string
+    {
+        return dirname(__DIR__) . '/Data/PageBlock';
+    }
+
     private static function daoDir(string $className): string
     {
         return dirname(__DIR__) . '/Data/Dao/' . $className;
@@ -239,7 +297,7 @@ PHP;
      * @param Model $model
      * @return string
      */
-    private static function jsonSource(Model $model): string
+    private static function jsonSource(object $model): string
     {
         return ModelService::getInstance()->serializer->serialize($model, 'json', [
             JsonEncode::OPTIONS => JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,

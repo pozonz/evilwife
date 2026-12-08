@@ -57,4 +57,9 @@ class UserORM extends Dao
      */
     public $backupCodes;
 
+    /**
+     * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
+     */
+    public $xxx;
+
 }

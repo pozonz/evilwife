@@ -1,0 +1,17 @@
+{
+    "id": "a4c5237d-2d80-4429-a93c-3ec2ea88c2cf",
+    "title": "Heading & content",
+    "dataType": "Customised",
+    "fileName": "block-heading-content.twig",
+    "tags": [
+        "Page"
+    ],
+    "items": [
+        {
+            "widget": "Text",
+            "title": "Heading",
+            "id": "heading",
+            "sqlQuery": null
+        }
+    ]
+}

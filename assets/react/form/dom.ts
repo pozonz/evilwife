@@ -5,6 +5,7 @@ import { Choice } from './type/choice';
 import { Checkbox } from './type/checkbox';
 import { Textarea } from './type/textarea';
 import { ModelFieldCollection } from './collection/modelFieldForm';
+import { PageBlockItemCollection } from './collection/pageBlockItemForm';
 import { ComponentType } from 'react';
 
 export const getType = (field: any) => {
@@ -20,6 +21,7 @@ export const getType = (field: any) => {
         date: Text,
         datetime: Text,
         model_field_form: ModelFieldCollection,
+        page_block_item_form: PageBlockItemCollection,
     };
     return (types[type as keyof typeof types] || Text) as ComponentType<{ keys: Array<string> }>;
 };
@@ -39,7 +41,7 @@ export const getInfo = (keys: Array<string>) => {
     if (schema.type === 'collection' && schema.entry?.type) {
         schema = { ...schema, type: schema.entry.type };
     }
-    if (schema && keys.some((key) => /^\d+$/.test(String(key))) && ['widget', 'label', 'field', 'constraints'].includes(last)) {
+    if (schema && keys.some((key) => /^\d+$/.test(String(key))) && ['widget', 'label', 'field', 'constraints', 'title', 'id'].includes(last)) {
         schema = Object.assign({}, schema, { label: null });
     }
 
@@ -65,8 +67,13 @@ export const getInfo = (keys: Array<string>) => {
     };
 };
 
+const blockFileName = (title: string) => {
+    const slug = title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return slug ? `block-${slug}.twig` : '';
+};
+
 export const applyChange = (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
-    const { data, update, validate } = useFormStore.getState();
+    const { data, update, validate, schema } = useFormStore.getState();
 
     const keys = keysFromName(el.name);
     if (!keys.length) {
@@ -93,6 +100,10 @@ export const applyChange = (el: HTMLInputElement | HTMLTextAreaElement | HTMLSel
         object[keys[keys.length - 1]] = Array.from(el.selectedOptions).map((option) => option.value);
     } else {
         object[keys[keys.length - 1]] = el.value;
+    }
+
+    if (keys.length === 1 && keys[0] === 'title' && schema?.fields?.fileName) {
+        next.fileName = blockFileName(String(next.title ?? ''));
     }
 
     update({ data: next });

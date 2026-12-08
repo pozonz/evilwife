@@ -6,6 +6,7 @@ use Pozo\EvilWife\Domain\Service\UtilsService;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
+use Pozo\EvilWife\Domain\Model\Dto\PageBlock;
 use Pozo\EvilWife\Domain\Repository\Dao;
 
 class ContraintUnqiueValidator extends ConstraintValidator
@@ -25,6 +26,8 @@ class ContraintUnqiueValidator extends ConstraintValidator
         $object = $this->context->getObject();
         if ($object instanceof Model) {
             $this->validateModel($value, $constraint);
+        } elseif ($object instanceof PageBlock) {
+            $this->validatePageBlock($value, $constraint);
         } elseif ($object instanceof Dao) {
             $this->validateDAO($value, $constraint);
         }
@@ -42,6 +45,23 @@ class ContraintUnqiueValidator extends ConstraintValidator
         foreach (UtilsService::getModels() as $model) {
 
             if ((string) $model->{$property} === (string) $value && (string) $model->id !== (string) $this->context->getObject()->id) {
+                $this->context->buildViolation($constraint->message)->addViolation();
+            }
+        }
+    }
+
+    /**
+     * Validate the page block
+     * @param mixed $value
+     * @param Constraint $constraint
+     * @return void
+     */
+    public function validatePageBlock(mixed $value, Constraint $constraint): void
+    {
+        $property = (string) $this->context->getPropertyName();
+        $object = $this->context->getObject();
+        foreach (UtilsService::getPageBlocks() as $block) {
+            if ((string) $block->{$property} === (string) $value && (string) $block->id !== (string) $object->id) {
                 $this->context->buildViolation($constraint->message)->addViolation();
             }
         }

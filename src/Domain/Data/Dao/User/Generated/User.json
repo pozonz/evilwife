@@ -114,6 +114,17 @@
             "listingWidth": null,
             "listingTitle": null,
             "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Content blocks",
+            "label": "xxx",
+            "field": "xxx",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
         }
     ]
 }

@@ -171,6 +171,18 @@
         flex: 1 1 auto;
         min-width: 0;
     }
+
+    &.page-block-builder {
+        .field-grid-head,
+        .field-item {
+            grid-template-columns: minmax(12rem, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) 2.25rem;
+        }
+
+        .field-item > :has(.field-choice-source),
+        .field-choice-source {
+            grid-column: 2 / 4;
+        }
+    }
 }
 
 .field-settings-modal {

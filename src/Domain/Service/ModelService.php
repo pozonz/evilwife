@@ -3,8 +3,8 @@
 namespace Pozo\EvilWife\Domain\Service;
 
 use Doctrine\DBAL\Connection;
-use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Form\ModelForm;
+use Pozo\EvilWife\Domain\Repository\Dao;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -58,7 +58,7 @@ class ModelService
         $json = (string) json_encode($data);
 
         $context = [];
-        if ($class !== Model::class) {
+        if (is_a($class, Dao::class, true)) {
             $context = [
                 AbstractNormalizer::DEFAULT_CONSTRUCTOR_ARGUMENTS => [
                     $class => [

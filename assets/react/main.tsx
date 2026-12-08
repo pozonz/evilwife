@@ -10,6 +10,7 @@ import { Dao } from './dao';
 import { Dashboard } from './dashboard';
 import { Login } from './login';
 import { Model } from './model';
+import { PageBlock } from './pageBlock';
 import { TwoFactor } from './twoFactor';
 import { TwoFactorSettings } from './twoFactorSettings';
 
@@ -19,6 +20,14 @@ const ModelRoute = () => {
         return null;
     }
     return <Model className={className} />;
+};
+
+const PageBlockRoute = () => {
+    const { id } = useParams();
+    if (!id) {
+        return null;
+    }
+    return <PageBlock id={id} />;
 };
 
 const DaoRoute = () => {
@@ -41,6 +50,7 @@ if (root) {
                     <Route path="/manage/dashboard" element={<Dashboard />} />
                     <Route path="/manage/security/two-factor" element={<TwoFactorSettings />} />
                     <Route path="/manage/model/:className" element={<ModelRoute />} />
+                    <Route path="/manage/page-block/:id" element={<PageBlockRoute />} />
                     <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
                 </Route>
             </Routes>
