@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react';
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import useFormStore from '../store';
-import { getInfo, getType } from '../dom';
+import { beginDrag, endDrag, getInfo, getType } from '../dom';
 
 const formControl = 'input, textarea, select, option, button, a, .ts-wrapper, .ts-dropdown';
 
@@ -126,9 +126,9 @@ const Settings = ({ itemKeys, fields }: { itemKeys: string[]; fields: any }) => 
     );
 };
 
-const Item = ({ itemKeys, fields }: { itemKeys: string[]; fields: any }) => {
+const Item = ({ itemKeys, rowId, fields }: { itemKeys: string[]; rowId: string; fields: any }) => {
     const { id, value } = getInfo(itemKeys);
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: itemKeys[itemKeys.length - 1] });
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: rowId });
     const modalId = `${id}-settings`;
     const className = 'field-item' + (String(value && value.widget).indexOf('Choice') === 0 ? ' is-choice' : '') + (isDragging ? ' is-dragging' : '');
     const onPointerDown = (event: PointerEvent) => {
@@ -180,24 +180,28 @@ export const ModelFieldCollection = ({ keys = [] }: { keys: Array<string> }) => 
         rowKeys.current.push(`row-${nextRowKey.current++}`);
     }
     const fields = (schema.entry && schema.entry.fields) || {};
-    const ids = items.map((_item: any, index: number) => String(index));
+    const ids = rowKeys.current.slice(0, items.length);
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
     const onDragStart = () => {
+        beginDrag();
         update({ errors: null });
     };
 
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
-        if (!over || active.id === over.id) {
+        const from = ids.indexOf(String(active.id));
+        const to = over ? ids.indexOf(String(over.id)) : -1;
+        if (over && from >= 0 && to >= 0 && from !== to) {
+            reorder(keys, arrayMove(ids.map((_, index) => index), from, to));
+        } else {
             setTimeout(() => validate(), 500);
-            return;
         }
-        reorder(keys, arrayMove(ids.map((_, index) => index), Number(active.id), Number(over.id)));
+        endDrag();
     };
 
     return (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} onDragStart={onDragStart}>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={endDrag}>
             <div className="d-flex justify-content-end mb-2">
                 <button type="button" className="btn btn-light border" onClick={() => append(keys)}>
                     Add a field
@@ -213,7 +217,7 @@ export const ModelFieldCollection = ({ keys = [] }: { keys: Array<string> }) => 
                 </div>
                 <SortableContext items={ids} strategy={verticalListSortingStrategy}>
                     {items.map((_item: any, index: number) => (
-                        <Item key={rowKeys.current[index]} itemKeys={[...keys, String(index)]} fields={fields} />
+                        <Item key={ids[index]} rowId={ids[index]} itemKeys={[...keys, String(index)]} fields={fields} />
                     ))}
                 </SortableContext>
             </div>

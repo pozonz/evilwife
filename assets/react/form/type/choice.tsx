@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import TomSelect from 'tom-select';
 import 'tom-select/dist/css/tom-select.bootstrap5.css';
 import { getInfo, applyChange } from '../dom';
@@ -6,6 +6,7 @@ import { getInfo, applyChange } from '../dom';
 export const Choice = ({ keys = [] }: { keys: Array<string> }) => {
     const { schema, id, name, value, errors } = getInfo(keys);
     const selectRef = useRef<HTMLSelectElement>(null);
+    const tomRef = useRef<TomSelect | null>(null);
     const multiple = !!schema.multiple;
     const cls = (schema.attr && schema.attr.class) || 'form-select';
     const placeholder = (schema.attr && schema.attr['data-placeholder']) || '';
@@ -26,9 +27,27 @@ export const Choice = ({ keys = [] }: { keys: Array<string> }) => {
                 applyChange(element);
             },
         });
+        tomRef.current = tom;
 
-        return () => tom.destroy();
-    }, [id]);
+        return () => {
+            tomRef.current = null;
+            tom.destroy();
+        };
+    }, []);
+
+    const wanted = multiple ? selected : (selected[0] ?? '');
+    useLayoutEffect(() => {
+        const tom = tomRef.current;
+        if (!tom) {
+            return;
+        }
+        const current = tom.getValue();
+        const currentKey = Array.isArray(current) ? current.join('\u0001') : current;
+        const wantedKey = Array.isArray(wanted) ? wanted.join('\u0001') : wanted;
+        if (currentKey !== wantedKey) {
+            tom.setValue(wanted, true);
+        }
+    });
 
     const invalid = errors.length > 0;
     useEffect(() => {

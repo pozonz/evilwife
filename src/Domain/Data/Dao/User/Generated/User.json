@@ -125,6 +125,28 @@
             "listingWidth": null,
             "listingTitle": null,
             "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "yyy",
+            "field": "yyy",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Textarea",
+            "label": "zzz",
+            "field": "zzz",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
         }
     ]
 }

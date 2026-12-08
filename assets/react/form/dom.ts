@@ -72,12 +72,30 @@ export const getInfo = (keys: Array<string>) => {
     };
 };
 
+let ignoreChanges = false;
+
+export const beginDrag = () => {
+    ignoreChanges = true;
+};
+
+export const endDrag = () => {
+    window.setTimeout(() => {
+        ignoreChanges = false;
+        const { update, errors } = useFormStore.getState();
+        update({ errors });
+    }, 50);
+};
+
 const blockFileName = (title: string) => {
     const slug = title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     return slug ? `block-${slug}.twig` : '';
 };
 
 export const applyChange = (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
+    if (ignoreChanges) {
+        return;
+    }
+
     const { data, update, validate, schema } = useFormStore.getState();
 
     const keys = keysFromName(el.name);
