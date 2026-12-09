@@ -128,8 +128,8 @@
         },
         {
             "widget": "Text",
-            "label": "yyy",
-            "field": "yyy",
+            "label": "b",
+            "field": "b",
             "constraints": [],
             "sqlQuery": null,
             "showInListingTable": false,
@@ -139,8 +139,19 @@
         },
         {
             "widget": "Textarea",
-            "label": "zzz",
-            "field": "zzz",
+            "label": "c",
+            "field": "c",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Wysiwyg",
+            "label": "d",
+            "field": "d",
             "constraints": [],
             "sqlQuery": null,
             "showInListingTable": false,

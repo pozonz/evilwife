@@ -55,7 +55,8 @@ class DAOForm extends AbstractType
             'Email' => EmailType::class,
             'Hidden' => HiddenType::class,
             'Password' => PasswordType::class,
-            'Textarea', 'Wysiwyg' => TextareaType::class,
+            'Textarea' => TextareaType::class,
+            'Wysiwyg' => WysiwygType::class,
             default => TextType::class,
         };
     }

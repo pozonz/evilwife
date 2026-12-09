@@ -15,6 +15,12 @@
         },
         {
             "widget": "Textarea",
+            "title": "xxx",
+            "id": "xxx",
+            "sqlQuery": null
+        },
+        {
+            "widget": "Wysiwyg",
             "title": "Content",
             "id": "content",
             "sqlQuery": null

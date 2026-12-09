@@ -37,8 +37,9 @@ export const Form = ({ schemaUrl, saveUrl, validateUrl }: { schemaUrl: string; s
                 }
                 
                 const Component = getType(fields[key]);
+                const wide = type === 'collection' || type === 'content_blocks' || type === 'textarea' || type === 'wysiwyg';
                 return (
-                    <div key={key} className={type === 'collection' || type === 'content_blocks' ? 'col-12' : 'col-md-6'}>
+                    <div key={key} className={wide ? 'col-12' : 'col-md-6'}>
                         <Component keys={[key]} />
                     </div>
                 );

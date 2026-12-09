@@ -1,5 +1,6 @@
 import useFormStore from '../store';
 import { applyChange, getInfo } from '../dom';
+import { Wysiwyg } from './wysiwyg';
 
 const multiple = (widget: string) => widget === 'Choice multi' || widget === 'Choice sortable' || widget === 'Choice tree multi';
 
@@ -65,7 +66,11 @@ const BlockField = ({ keys, field }: { keys: string[]; field: any }) => {
         );
     }
 
-    if (widget === 'Textarea' || widget === 'Wysiwyg' || widget === 'Multiple key value pair') {
+    if (widget === 'Wysiwyg') {
+        return <Wysiwyg keys={keys} label={field.title} />;
+    }
+
+    if (widget === 'Textarea' || widget === 'Multiple key value pair') {
         return (
             <div>
                 <label className="form-label" htmlFor={id}>{field.title}</label>
@@ -73,7 +78,7 @@ const BlockField = ({ keys, field }: { keys: string[]; field: any }) => {
                     className={`form-control${invalid}`}
                     id={id}
                     name={name}
-                    rows={widget === 'Wysiwyg' ? 8 : 3}
+                    rows={3}
                     value={value ?? ''}
                     onChange={(event) => applyChange(event.currentTarget)}
                 />
@@ -165,7 +170,7 @@ export const ContentBlocks = ({ keys = [] }: { keys: Array<string> }) => {
                             <div className="row g-3">
                                 {(block?.items || []).map((field: any) => (
                                     field.widget === 'Hidden' || field.widget === 'Placeholder' ? null : (
-                                        <div key={field.id} className="col-md-6">
+                                        <div key={field.id} className={field.widget === 'Textarea' || field.widget === 'Wysiwyg' ? 'col-12' : 'col-md-6'}>
                                             <BlockField keys={[...keys, String(index), field.id]} field={field} />
                                         </div>
                                     )

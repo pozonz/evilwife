@@ -4,6 +4,7 @@ import { Text } from './type/text';
 import { Choice } from './type/choice';
 import { Checkbox } from './type/checkbox';
 import { Textarea } from './type/textarea';
+import { Wysiwyg } from './type/wysiwyg';
 import { ModelFieldCollection } from './collection/modelFieldForm';
 import { PageBlockItemCollection } from './collection/pageBlockItemForm';
 import { ContentBlocks } from './type/contentBlocks';
@@ -16,6 +17,7 @@ export const getType = (field: any) => {
         choice: Choice,
         checkbox: Checkbox,
         textarea: Textarea,
+        wysiwyg: Wysiwyg,
         email: Text,
         password: Text,
         hidden: Text,

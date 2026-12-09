@@ -65,11 +65,16 @@ class UserORM extends Dao
     /**
      * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
      */
-    public $yyy;
+    public $b;
 
     /**
      * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
      */
-    public $zzz;
+    public $c;
+
+    /**
+     * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
+     */
+    public $d;
 
 }
