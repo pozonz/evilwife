@@ -202,41 +202,16 @@
                 <span class="visually-hidden">Evil Wife</span>
             </a>
             <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="fa-solid fa-box nav-icon" aria-hidden="true"></i>Adoption
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" href="#" aria-current="page">
-                        <i class="fa-solid fa-pen nav-icon" aria-hidden="true"></i>Pages
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="fa-solid fa-scissors nav-icon" aria-hidden="true"></i>Snippets
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="fa-solid fa-screwdriver-wrench nav-icon" aria-hidden="true"></i>Utilities
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="fa-solid fa-cube nav-icon" aria-hidden="true"></i>Modules
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="fa-solid fa-image nav-icon" aria-hidden="true"></i>Assets
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="fa-solid fa-gear nav-icon" aria-hidden="true"></i>Admin
-                    </a>
-                </li>
+                {% for item in menuItems|default([]) %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            {% if item.icon %}
+                                <i class="{{ item.icon }} nav-icon" aria-hidden="true"></i>
+                            {% endif %}
+                            {{ item.title }}
+                        </a>
+                    </li>
+                {% endfor %}
             </ul>
         </nav>
 
