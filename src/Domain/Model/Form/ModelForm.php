@@ -50,15 +50,7 @@ class ModelForm extends AbstractType
             ])
             ->add('accesses', ChoiceType::class, [
                 'label' => 'Accesses',
-                'choices' => [
-                    'Adoption' => 'adoption',
-                    'Pages' => 'pages',
-                    'Snippets' => 'snippets',
-                    'Utilities' => 'utilities',
-                    'Modules' => 'modules',
-                    'Assets' => 'assets',
-                    'Admin' => 'admin',
-                ],
+                'choices' => $options['accesses'],
                 'multiple' => true,
                 'required' => false,
                 'attr' => [
@@ -98,6 +90,8 @@ class ModelForm extends AbstractType
         $resolver->setDefaults([
             'data_class' => Model::class,
             'validation_groups' => false,
+            'accesses' => [],
         ]);
+        $resolver->setAllowedTypes('accesses', 'array');
     }
 }

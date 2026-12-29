@@ -4,7 +4,9 @@
     "className": "User",
     "modelCategory": "Core",
     "listingType": "Table",
-    "accesses": [],
+    "accesses": [
+        "1"
+    ],
     "frontendUrl": null,
     "searchableInCms": true,
     "searchableInFrontend": false,

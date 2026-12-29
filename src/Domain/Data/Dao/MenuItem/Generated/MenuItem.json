@@ -4,7 +4,9 @@
     "className": "MenuItem",
     "modelCategory": "Core",
     "listingType": "Drag & Drop",
-    "accesses": [],
+    "accesses": [
+        "1"
+    ],
     "frontendUrl": null,
     "searchableInCms": false,
     "searchableInFrontend": false,
