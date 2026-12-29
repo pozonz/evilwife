@@ -10,6 +10,7 @@ import { Dao } from './dao';
 import { Dashboard } from './dashboard';
 import { Login } from './login';
 import { Model } from './model';
+import { Models } from './models';
 import { PageBlock } from './pageBlock';
 import { TwoFactor } from './twoFactor';
 import { TwoFactorSettings } from './twoFactorSettings';
@@ -49,6 +50,7 @@ if (root) {
                     <Route path="/manage" element={<Dashboard />} />
                     <Route path="/manage/dashboard" element={<Dashboard />} />
                     <Route path="/manage/security/two-factor" element={<TwoFactorSettings />} />
+                    <Route path="/manage/models" element={<Models />} />
                     <Route path="/manage/model/:className" element={<ModelRoute />} />
                     <Route path="/manage/page-block/:id" element={<PageBlockRoute />} />
                     <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />

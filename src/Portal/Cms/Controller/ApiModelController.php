@@ -23,6 +23,12 @@ class ApiModelController extends AbstractController
         private readonly ModelService $models,
     ) {}
 
+    #[Route('/manage/api/models', name: 'manage_models')]
+    public function list(): Response
+    {
+        return $this->json(UtilsService::getModels());
+    }
+
     #[Route('/manage/api/model/{modelId}/schema', name: 'manage_model_schema', requirements: ['modelId' => '[a-z0-9-]*'])]
     public function schema(string $modelId): Response
     {
@@ -30,9 +36,15 @@ class ApiModelController extends AbstractController
             'csrf_protection' => false,
         ]);
 
+        $data = UtilsService::getModelById($modelId);
+        if (!$data && $modelId === 'new') {
+            $data = new Model();
+            $data->id = Uuid::uuid4()->toString();
+        }
+
         return $this->json([
             'schema' => ModelService::formToSchema($form),
-            'data' => UtilsService::getModelById($modelId),
+            'data' => $data,
         ]);
     }
 
@@ -62,6 +74,19 @@ class ApiModelController extends AbstractController
 
         return $this->json([
             'errors' => $errors,
+        ]);
+    }
+
+    #[Route('/manage/api/model/{modelId}/delete', name: 'manage_model_delete', requirements: ['modelId' => '[a-z0-9-]*'], methods: ['POST'])]
+    public function delete(string $modelId): Response
+    {
+        $model = UtilsService::getModelById($modelId);
+        if ($model) {
+            UtilsService::deleteDao($model->className);
+        }
+
+        return $this->json([
+            'errors' => [],
         ]);
     }
 }

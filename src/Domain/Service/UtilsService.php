@@ -183,6 +183,27 @@ class UtilsService
         file_put_contents($jsonFile, self::jsonSource($model));
     }
 
+    public static function deleteDao(string $className): void
+    {
+        if (!preg_match('/^[A-Z][A-Za-z0-9]*$/', $className)) {
+            return;
+        }
+
+        $dir = self::daoDir($className);
+        if (!is_dir($dir)) {
+            return;
+        }
+
+        $items = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST,
+        );
+        foreach ($items as $item) {
+            $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+        }
+        rmdir($dir);
+    }
+
     /**
      * Sync the table with the model
      * @param Model $model
