@@ -3,6 +3,7 @@
 namespace Pozo\EvilWife\Portal\Cms\Controller;
 
 use Pozo\EvilWife\Domain\Model\Dto\Model;
+use Pozo\EvilWife\Domain\Model\Dto\ModelField;
 use Pozo\EvilWife\Domain\Model\Form\ModelForm;
 use Pozo\EvilWife\Domain\Service\ModelService;
 use Pozo\EvilWife\Domain\Service\UtilsService;
@@ -40,6 +41,11 @@ class ApiModelController extends AbstractController
         if (!$data && $modelId === 'new') {
             $data = new Model();
             $data->id = Uuid::uuid4()->toString();
+            $field = new ModelField();
+            $field->label = 'Title';
+            $field->field = 'title';
+            $field->constraints = ['Required', 'Unique'];
+            $data->fields = [$field];
         }
 
         return $this->json([

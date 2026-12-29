@@ -56,7 +56,17 @@ const append = (path: string[]) => {
 
     const key = path[path.length - 1];
     const list = Array.isArray(object[key]) ? [...object[key]] : [];
-    list.push({});
+    list.push({
+        widget: 'Text',
+        label: '',
+        field: '',
+        constraints: [],
+        sqlQuery: null,
+        showInListingTable: false,
+        listingWidth: null,
+        listingTitle: null,
+        queryableInCmsSearch: false,
+    });
     rowKeys.current.push(`row-${nextRowKey.current++}`);
     object[key] = list;
     update({ data: next, errors: null });
