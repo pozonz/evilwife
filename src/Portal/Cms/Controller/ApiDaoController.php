@@ -23,8 +23,49 @@ class ApiDaoController extends AbstractController
         private readonly ModelService $models,
     ) {}
 
-    #[Route('/manage/api/dao/{modelId}/{daoId}/schema', name: 'manage_dao_schema', requirements: ['modelId' => '[a-z0-9-]*', 'id' => '\d+'])]
-    public function schema(string $modelId, int $daoId): Response
+    #[Route('/manage/api/daos/{modelId}', name: 'manage_daos', requirements: ['modelId' => '[a-z0-9-]*'])]
+    public function list(string $modelId): Response
+    {
+        $model = UtilsService::getModelById($modelId);
+        $class = $model ? UtilsService::getFullClass($model->className) : null;
+        $columns = [];
+        $rows = [];
+
+        if ($model && $class) {
+            foreach ($model->fields as $field) {
+                if ($field instanceof ModelField && $field->showInListingTable) {
+                    $columns[] = [
+                        'field' => $field->field,
+                        'label' => $field->listingTitle ?: $field->label,
+                        'width' => $field->listingWidth,
+                    ];
+                }
+            }
+            if (!$columns) {
+                $columns[] = [
+                    'field' => 'title',
+                    'label' => 'Title',
+                    'width' => null,
+                ];
+            }
+
+            foreach ($class::data($this->connection) as $dao) {
+                $row = ['id' => $dao->id];
+                foreach ($columns as $column) {
+                    $row[$column['field']] = $dao->{$column['field']} ?? null;
+                }
+                $rows[] = $row;
+            }
+        }
+
+        return $this->json([
+            'columns' => $columns,
+            'rows' => $rows,
+        ]);
+    }
+
+    #[Route('/manage/api/dao/{modelId}/{daoId}/schema', name: 'manage_dao_schema', requirements: ['modelId' => '[a-z0-9-]*', 'daoId' => '[a-z0-9-]*'])]
+    public function schema(string $modelId, string $daoId): Response
     {
         $model = UtilsService::getModelById($modelId);
         $form = $this->createForm(DAOForm::class, null, [
@@ -34,10 +75,16 @@ class ApiDaoController extends AbstractController
         ]);
 
         $class = UtilsService::getFullClass($model->className);
+        $data = null;
+        if ($class && $daoId === 'new') {
+            $data = new $class($this->connection);
+        } elseif ($class && ctype_digit($daoId)) {
+            $data = $class::getById($this->connection, (int) $daoId);
+        }
 
         return $this->json([
             'schema' => ModelService::formToSchema($form),
-            'data' => $class ? $class::getById($this->connection, $daoId) : null,
+            'data' => $data,
         ]);
     }
 
@@ -79,6 +126,21 @@ class ApiDaoController extends AbstractController
 
         return $this->json([
             'errors' => $errors,
+        ]);
+    }
+
+    #[Route('/manage/api/dao/{modelId}/{daoId}/delete', name: 'manage_dao_delete', requirements: ['modelId' => '[a-z0-9-]*', 'daoId' => '\d+'], methods: ['POST'])]
+    public function delete(string $modelId, int $daoId): Response
+    {
+        $model = UtilsService::getModelById($modelId);
+        $class = $model ? UtilsService::getFullClass($model->className) : null;
+        $dao = $class ? $class::getById($this->connection, $daoId) : null;
+        if ($dao) {
+            $dao->delete();
+        }
+
+        return $this->json([
+            'errors' => [],
         ]);
     }
 }

@@ -274,6 +274,8 @@ abstract class Dao implements \JsonSerializable
      */
     public function save($options = [])
     {
+        $this->_slug = (new Slugify(['trim' => false]))->slugify($this->title, '_');
+
         $className = (new \ReflectionClass(static::class))->getShortName();
         $model = UtilsService::getModelByClass($className);
         $tableName = (new Slugify(['trim' => false]))->slugify($model->className, '_');

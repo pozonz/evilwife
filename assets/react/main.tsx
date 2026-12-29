@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
 import { RequireAuth } from './auth';
 import { Dao } from './dao';
+import { Daos } from './daos';
 import { Dashboard } from './dashboard';
 import { Login } from './login';
 import { Model } from './model';
@@ -31,6 +32,14 @@ const PageBlockRoute = () => {
     return <PageBlock id={id} />;
 };
 
+const DaosRoute = () => {
+    const { modelId } = useParams();
+    if (!modelId) {
+        return null;
+    }
+    return <Daos modelId={modelId} />;
+};
+
 const DaoRoute = () => {
     const { className, id } = useParams();
     if (!className || !id) {
@@ -53,6 +62,7 @@ if (root) {
                     <Route path="/manage/models" element={<Models />} />
                     <Route path="/manage/model/:className" element={<ModelRoute />} />
                     <Route path="/manage/page-block/:id" element={<PageBlockRoute />} />
+                    <Route path="/manage/daos/:modelId" element={<DaosRoute />} />
                     <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
                 </Route>
             </Routes>
