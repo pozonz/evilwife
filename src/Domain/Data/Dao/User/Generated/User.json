@@ -125,39 +125,6 @@
             "listingWidth": null,
             "listingTitle": null,
             "queryableInCmsSearch": false
-        },
-        {
-            "widget": "Text",
-            "label": "b",
-            "field": "b",
-            "constraints": [],
-            "sqlQuery": null,
-            "showInListingTable": false,
-            "listingWidth": null,
-            "listingTitle": null,
-            "queryableInCmsSearch": false
-        },
-        {
-            "widget": "Textarea",
-            "label": "c",
-            "field": "c",
-            "constraints": [],
-            "sqlQuery": null,
-            "showInListingTable": false,
-            "listingWidth": null,
-            "listingTitle": null,
-            "queryableInCmsSearch": false
-        },
-        {
-            "widget": "Wysiwyg",
-            "label": "d",
-            "field": "d",
-            "constraints": [],
-            "sqlQuery": null,
-            "showInListingTable": false,
-            "listingWidth": null,
-            "listingTitle": null,
-            "queryableInCmsSearch": false
         }
     ]
 }

@@ -14,6 +14,12 @@
             "sqlQuery": null
         },
         {
+            "widget": "Text",
+            "title": "Title",
+            "id": "title",
+            "sqlQuery": null
+        },
+        {
             "widget": "Textarea",
             "title": "xxx",
             "id": "xxx",
