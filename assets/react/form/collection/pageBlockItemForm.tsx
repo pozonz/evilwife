@@ -55,7 +55,12 @@ const append = (path: string[]) => {
 
     const key = path[path.length - 1];
     const list = Array.isArray(object[key]) ? [...object[key]] : [];
-    list.push({});
+    list.push({
+        widget: 'Text',
+        title: '',
+        id: '',
+        sqlQuery: null,
+    });
     rowKeys.current.push(`row-${nextRowKey.current++}`);
     object[key] = list;
     update({ data: next, errors: null });

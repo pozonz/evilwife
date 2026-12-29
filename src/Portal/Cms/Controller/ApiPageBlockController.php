@@ -3,6 +3,7 @@
 namespace Pozo\EvilWife\Portal\Cms\Controller;
 
 use Pozo\EvilWife\Domain\Model\Dto\PageBlock;
+use Pozo\EvilWife\Domain\Model\Dto\PageBlockItem;
 use Pozo\EvilWife\Domain\Model\Form\PageBlockForm;
 use Pozo\EvilWife\Domain\Service\ModelService;
 use Pozo\EvilWife\Domain\Service\UtilsService;
@@ -23,6 +24,12 @@ class ApiPageBlockController extends AbstractController
         private readonly ModelService $models,
     ) {}
 
+    #[Route('/manage/api/page-blocks', name: 'manage_page_blocks')]
+    public function list(): Response
+    {
+        return $this->json(UtilsService::getPageBlocks());
+    }
+
     #[Route('/manage/api/page-block/{id}/schema', name: 'manage_page_block_schema', requirements: ['id' => '[a-z0-9-]*'])]
     public function schema(string $id): Response
     {
@@ -34,6 +41,9 @@ class ApiPageBlockController extends AbstractController
         if (!$data && $id === 'new') {
             $data = new PageBlock();
             $data->id = Uuid::uuid4()->toString();
+            $item = new PageBlockItem();
+            $item->widget = 'Text';
+            $data->items = [$item];
         }
 
         return $this->json([
@@ -75,6 +85,16 @@ class ApiPageBlockController extends AbstractController
         return $this->json([
             'errors' => $errors,
             'data' => $saved,
+        ]);
+    }
+
+    #[Route('/manage/api/page-block/{id}/delete', name: 'manage_page_block_delete', requirements: ['id' => '[a-z0-9-]*'], methods: ['POST'])]
+    public function delete(string $id): Response
+    {
+        UtilsService::deletePageBlock($id);
+
+        return $this->json([
+            'errors' => [],
         ]);
     }
 }

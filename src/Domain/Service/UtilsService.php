@@ -140,6 +140,18 @@ class UtilsService
         file_put_contents($dir . '/' . $block->id . '.json', self::jsonSource($block));
     }
 
+    public static function deletePageBlock(string $id): void
+    {
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id)) {
+            return;
+        }
+
+        $path = self::pageBlockDir() . '/' . $id . '.json';
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
+
     public static function getModels(): array
     {
         $models = [];

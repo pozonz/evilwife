@@ -13,6 +13,7 @@ import { Login } from './login';
 import { Model } from './model';
 import { Models } from './models';
 import { PageBlock } from './pageBlock';
+import { PageBlocks } from './pageBlocks';
 import { TwoFactor } from './twoFactor';
 import { TwoFactorSettings } from './twoFactorSettings';
 
@@ -63,6 +64,7 @@ if (root) {
                     <Route path="/manage/security/two-factor" element={<TwoFactorSettings />} />
                     <Route path="/manage/models" element={<Models />} />
                     <Route path="/manage/model/:className" element={<ModelRoute />} />
+                    <Route path="/manage/page-blocks" element={<PageBlocks />} />
                     <Route path="/manage/page-block/:id" element={<PageBlockRoute />} />
                     <Route path="/manage/daos/:modelId" element={<DaosRoute />} />
                     <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
