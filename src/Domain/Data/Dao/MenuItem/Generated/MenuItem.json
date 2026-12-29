@@ -23,6 +23,17 @@
             "listingWidth": 10,
             "listingTitle": null,
             "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "Icon",
+            "field": "icon",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
         }
     ]
 }

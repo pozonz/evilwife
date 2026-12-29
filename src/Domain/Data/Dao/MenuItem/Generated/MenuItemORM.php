@@ -15,4 +15,9 @@ class MenuItemORM extends Dao
     #[ContraintUnqiue]
     public $title;
 
+    /**
+     * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
+     */
+    public $icon;
+
 }

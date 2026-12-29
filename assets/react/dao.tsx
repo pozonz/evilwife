@@ -1,11 +1,22 @@
 import '../core/css/model.less';
 
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Form } from './form/Form';
+import useFormStore from './form/store';
 
 export const Dao = ({ className, id }: { className: string; id: string }) => {
+    const navigate = useNavigate();
+    const savedId = useFormStore((state) => state.data?.id);
     const schemaUrl = `/manage/api/dao/${className}/${id}/schema`;
     const saveUrl = `/manage/api/dao/${className}/save`;
     const validateUrl = `/manage/api/dao/${className}/validate`;
+
+    useEffect(() => {
+        if (id === 'new' && savedId) {
+            navigate(`/manage/dao/${className}/${savedId}`, { replace: true });
+        }
+    }, [className, id, savedId, navigate]);
 
     return (
         <div className="model-builder d-flex align-items-start gap-3">

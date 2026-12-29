@@ -78,9 +78,15 @@ class ContraintUnqiueValidator extends ConstraintValidator
         $property = (string) $this->context->getPropertyName();
         $object = $this->context->getObject();
         $class = $object::class;
+        $whereSql = "m.{$property} = ?";
+        $params = [$value];
+        if ($object->id) {
+            $whereSql .= ' AND m.id != ?';
+            $params[] = $object->id;
+        }
         $dao = $class::data($object->_connection, [
-            'whereSql' => "m.{$property} = ? AND m.id != ?",
-            'params' => [$value, $object->id],
+            'whereSql' => $whereSql,
+            'params' => $params,
             'limit' => 1,
             'oneOrNull' => 1,
         ]);

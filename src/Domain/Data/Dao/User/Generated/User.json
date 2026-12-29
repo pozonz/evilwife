@@ -83,6 +83,17 @@
             "queryableInCmsSearch": false
         },
         {
+            "widget": "Content blocks",
+            "label": "xxx",
+            "field": "xxx",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
             "widget": "Hidden",
             "label": "TOTP Secret:",
             "field": "totpSecret",
@@ -108,17 +119,6 @@
             "widget": "Hidden",
             "label": "Backup Codes:",
             "field": "backupCodes",
-            "constraints": [],
-            "sqlQuery": null,
-            "showInListingTable": false,
-            "listingWidth": null,
-            "listingTitle": null,
-            "queryableInCmsSearch": false
-        },
-        {
-            "widget": "Content blocks",
-            "label": "xxx",
-            "field": "xxx",
             "constraints": [],
             "sqlQuery": null,
             "showInListingTable": false,

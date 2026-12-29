@@ -45,6 +45,11 @@ class UserORM extends Dao
     /**
      * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
      */
+    public $xxx;
+
+    /**
+     * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
+     */
     public $totpSecret;
 
     /**
@@ -56,10 +61,5 @@ class UserORM extends Dao
      * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
      */
     public $backupCodes;
-
-    /**
-     * #pz text COLLATE utf8mb4_unicode_ci DEFAULT NULL
-     */
-    public $xxx;
 
 }

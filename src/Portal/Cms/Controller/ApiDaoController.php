@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[AsController]
 #[IsGranted('ROLE_ADMIN')]
@@ -118,14 +119,16 @@ class ApiDaoController extends AbstractController
         $data = json_decode($request->getContent(), true);      
 
         $errors = $this->models->validate($data, $class);
+        $id = is_array($data) ? ($data['id'] ?? null) : null;
 
         if (!$errors && is_array($data)) {
             $dao = $this->models->unserialize($data, $class);
-            $dao->save();
+            $id = $dao->save();
         }
 
         return $this->json([
             'errors' => $errors,
+            'id' => $id,
         ]);
     }
 

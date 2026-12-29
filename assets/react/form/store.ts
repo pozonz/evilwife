@@ -39,6 +39,7 @@ const useFormStore = create<FormStore>((set, get) => ({
     update: (data: any) => set((state) => ({ ...state, ...data })),
     init: () => {
         const { schemaUrl } = get();
+        get().update({ schema: null, data: null, errors: null });
         api(schemaUrl, 'GET', null, (response) => {
             get().update({ schema: response.schema, data: response.data });
         });
@@ -55,6 +56,9 @@ const useFormStore = create<FormStore>((set, get) => ({
             const next: { errors: any; data?: any } = { errors: response.errors };
             if (response.data) {
                 next.data = response.data;
+            }
+            if ((!response.errors || response.errors.length === 0) && response.id) {
+                next.data = { ...(next.data || data), id: response.id };
             }
             get().update(next);
         });
