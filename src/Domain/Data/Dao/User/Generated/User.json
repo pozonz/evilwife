@@ -5,7 +5,8 @@
     "modelCategory": "Core",
     "listingType": "Table",
     "accesses": [
-        "1"
+        "1",
+        "admin"
     ],
     "frontendUrl": null,
     "searchableInCms": true,

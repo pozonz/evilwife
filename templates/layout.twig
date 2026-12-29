@@ -26,7 +26,7 @@
             </a>
             <ul class="nav flex-column">
                 {% for item in menuItems|default([]) %}
-                    {% set selected = menuItemId|default('') == item.id %}
+                    {% set selected = menuItemId|default('') == item.id ~ '' %}
                     <li class="nav-item">
                         <a class="nav-link{{ selected ? ' active' : '' }}" href="/manage/{{ item.id }}"{% if selected %} aria-current="page"{% endif %}>
                             {% if item.icon %}
@@ -52,12 +52,25 @@
 
             <div class="d-flex flex-grow-1 min-h-0">
                 <nav class="cms-nav-tree bg-body border-end p-3 flex-shrink-0 overflow-y-auto" id="cmsNavTree">
-                    <div class="cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0">Data</div>
+                    {% if menuItemId|default('') == 'admin' %}
+                        {% set modelsSelected = path == 'models' or path starts with 'model/' %}
+                        {% set pageBlocksSelected = path == 'page-blocks' or path starts with 'page-block/' %}
+                        <div class="cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0">Tools</div>
+                        <ul class="nav flex-column flex-nowrap w-100">
+                            <li class="nav-item w-100">
+                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ modelsSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/models"{% if modelsSelected %} aria-current="page"{% endif %}>Models</a>
+                            </li>
+                            <li class="nav-item w-100">
+                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ pageBlocksSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/page-blocks"{% if pageBlocksSelected %} aria-current="page"{% endif %}>Page blocks</a>
+                            </li>
+                        </ul>
+                    {% endif %}
+                    <div class="cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0{{ menuItemId|default('') == 'admin' ? ' mt-4' : '' }}">Data</div>
                     <ul class="nav flex-column flex-nowrap w-100">
                         {% for model in dataModels|default([]) %}
                             {% set selected = modelId|default('') == model.id %}
                             <li class="nav-item w-100">
-                                <a class="nav-link px-1 py-1 text-reset text-decoration-none rounded-1{{ selected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/{{ model.id }}"{% if selected %} aria-current="page"{% endif %}>
+                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ selected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/{{ model.id }}"{% if selected %} aria-current="page"{% endif %}>
                                     {{ model.title }}
                                 </a>
                             </li>

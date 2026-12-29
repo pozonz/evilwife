@@ -34,6 +34,26 @@ class UtilsService
         return null;
     }
 
+    public static function getMenuItems(?Connection $connection = null): array
+    {
+        $items = [];
+        $connection ??= ModelService::getInstance()->connection();
+        $class = self::getFullClass('MenuItem');
+        if ($class && $connection) {
+            foreach ($class::data($connection) as $item) {
+                $items[] = $item;
+            }
+        }
+
+        $admin = new \stdClass();
+        $admin->id = 'admin';
+        $admin->title = 'Admin';
+        $admin->icon = 'fa-solid fa-gear';
+        $items[] = $admin;
+
+        return $items;
+    }
+
     public static function getModelByClass(string $className): ?Model
     {
         $models = self::getModels();

@@ -2,7 +2,6 @@
 
 namespace Pozo\EvilWife\Portal\Cms\Controller;
 
-use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
 use Pozo\EvilWife\Domain\Model\Form\ModelForm;
@@ -23,7 +22,6 @@ class ApiModelController extends AbstractController
 {
     public function __construct(
         private readonly ModelService $models,
-        private readonly Connection $connection,
     ) {}
 
     #[Route('/manage/api/models', name: 'manage_models')]
@@ -36,15 +34,12 @@ class ApiModelController extends AbstractController
     public function schema(string $modelId): Response
     {
         $accesses = [];
-        $class = UtilsService::getFullClass('MenuItem');
-        if ($class) {
-            foreach ($class::data($this->connection) as $item) {
-                $label = (string) $item->title;
-                if (isset($accesses[$label])) {
-                    $label .= ' (' . $item->id . ')';
-                }
-                $accesses[$label] = (string) $item->id;
+        foreach (UtilsService::getMenuItems() as $item) {
+            $label = (string) $item->title;
+            if (isset($accesses[$label])) {
+                $label .= ' (' . $item->id . ')';
             }
+            $accesses[$label] = (string) $item->id;
         }
 
         $form = $this->createForm(ModelForm::class, new Model(), [

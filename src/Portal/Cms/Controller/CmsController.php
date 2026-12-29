@@ -17,15 +17,22 @@ class CmsController extends AbstractController
     #[Route('/manage{path}', name: 'manage', requirements: ['path' => '(/.*)?'], defaults: ['path' => ''], priority: -100)]
     public function main(string $path = ''): Response
     {
-        $menuItems = [];
-        $class = UtilsService::getFullClass('MenuItem');
-        if ($class) {
-            $menuItems = $class::data($this->connection);
-        }
+        $menuItems = UtilsService::getMenuItems($this->connection);
 
         $parts = $path === '' ? [] : explode('/', ltrim($path, '/'));
-        $menuItemId = isset($parts[0]) && ctype_digit($parts[0]) ? $parts[0] : null;
-        $modelId = $menuItemId && isset($parts[1]) ? $parts[1] : null;
+        $menuItemId = null;
+        if (isset($parts[0])) {
+            foreach ($menuItems as $item) {
+                if ((string) $item->id === (string) $parts[0]) {
+                    $menuItemId = (string) $item->id;
+                    break;
+                }
+            }
+        }
+        if (!$menuItemId && isset($parts[0]) && in_array($parts[0], ['models', 'model', 'page-blocks', 'page-block'], true)) {
+            $menuItemId = 'admin';
+        }
+        $modelId = $menuItemId && isset($parts[1]) && $menuItemId === (string) ($parts[0] ?? '') ? $parts[1] : null;
         if (!$menuItemId && $menuItems) {
             $menuItemId = (string) $menuItems[0]->id;
         }
