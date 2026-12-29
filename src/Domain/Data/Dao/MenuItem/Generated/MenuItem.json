@@ -2,7 +2,7 @@
     "id": "14a7f641-b071-4b78-9d6e-7ffae216a47b",
     "title": "Menu items",
     "className": "MenuItem",
-    "modelCategory": "Customised",
+    "modelCategory": "Core",
     "listingType": "Drag & Drop",
     "accesses": [],
     "frontendUrl": null,
@@ -21,17 +21,6 @@
             "sqlQuery": null,
             "showInListingTable": true,
             "listingWidth": 10,
-            "listingTitle": null,
-            "queryableInCmsSearch": false
-        },
-        {
-            "widget": "Checkbox",
-            "label": "Test",
-            "field": "test",
-            "constraints": [],
-            "sqlQuery": null,
-            "showInListingTable": false,
-            "listingWidth": null,
             "listingTitle": null,
             "queryableInCmsSearch": false
         }
