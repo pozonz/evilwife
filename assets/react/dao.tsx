@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Form } from './form/Form';
 import useFormStore from './form/store';
 
-export const Dao = ({ className, id }: { className: string; id: string }) => {
+export const Dao = ({ className, id, menuItemId }: { className: string; id: string; menuItemId?: string }) => {
     const navigate = useNavigate();
     const savedId = useFormStore((state) => state.data?.id);
     const schemaUrl = `/manage/api/dao/${className}/${id}/schema`;
@@ -14,9 +14,9 @@ export const Dao = ({ className, id }: { className: string; id: string }) => {
 
     useEffect(() => {
         if (id === 'new' && savedId) {
-            navigate(`/manage/dao/${className}/${savedId}`, { replace: true });
+            navigate(menuItemId ? `/manage/${menuItemId}/${className}/${savedId}` : `/manage/dao/${className}/${savedId}`, { replace: true });
         }
-    }, [className, id, savedId, navigate]);
+    }, [className, id, savedId, navigate, menuItemId]);
 
     return (
         <div className="model-builder d-flex align-items-start gap-3">

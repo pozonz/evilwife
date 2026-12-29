@@ -33,19 +33,21 @@ const PageBlockRoute = () => {
 };
 
 const DaosRoute = () => {
-    const { modelId } = useParams();
+    const { modelId, menuItemId } = useParams();
     if (!modelId) {
         return null;
     }
-    return <Daos modelId={modelId} />;
+    return <Daos modelId={modelId} menuItemId={menuItemId} />;
 };
 
 const DaoRoute = () => {
-    const { className, id } = useParams();
-    if (!className || !id) {
+    const { className, id, menuItemId, modelId, daoId } = useParams();
+    const resolvedModelId = modelId || className;
+    const resolvedDaoId = daoId || id;
+    if (!resolvedModelId || !resolvedDaoId) {
         return null;
     }
-    return <Dao className={className} id={id} />;
+    return <Dao className={resolvedModelId} id={resolvedDaoId} menuItemId={menuItemId} />;
 };
 
 const root = document.getElementById('cms-app');
@@ -64,6 +66,9 @@ if (root) {
                     <Route path="/manage/page-block/:id" element={<PageBlockRoute />} />
                     <Route path="/manage/daos/:modelId" element={<DaosRoute />} />
                     <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
+                    <Route path="/manage/:menuItemId/:modelId/:daoId" element={<DaoRoute />} />
+                    <Route path="/manage/:menuItemId/:modelId" element={<DaosRoute />} />
+                    <Route path="/manage/:menuItemId" element={<Dashboard />} />
                 </Route>
             </Routes>
         </BrowserRouter>

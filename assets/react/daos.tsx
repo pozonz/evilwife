@@ -12,7 +12,8 @@ type DaoRow = {
     [key: string]: string | number | null;
 };
 
-export const Daos = ({ modelId }: { modelId: string }) => {
+export const Daos = ({ modelId, menuItemId }: { modelId: string; menuItemId?: string }) => {
+    const listBase = menuItemId ? `/manage/${menuItemId}/${modelId}` : `/manage/dao/${modelId}`;
     const [columns, setColumns] = useState<DaoColumn[]>([]);
     const [rows, setRows] = useState<DaoRow[]>([]);
     const [pending, setPending] = useState<DaoRow | null>(null);
@@ -65,7 +66,7 @@ export const Daos = ({ modelId }: { modelId: string }) => {
     return (
         <>
             <div className="d-flex justify-content-end mb-3">
-                <Link to={`/manage/dao/${modelId}/new`} className="btn btn-primary">Add</Link>
+                <Link to={`${listBase}/new`} className="btn btn-primary">Add</Link>
             </div>
             <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -83,7 +84,7 @@ export const Daos = ({ modelId }: { modelId: string }) => {
                                 <td key={column.field}>{row[column.field] ?? ''}</td>
                             ))}
                             <td className="text-end text-nowrap">
-                                <Link to={`/manage/dao/${modelId}/${row.id}`} className="text-body me-3" aria-label={`Edit ${row[columns[0]?.field] ?? row.id}`}>
+                                <Link to={`${listBase}/${row.id}`} className="text-body me-3" aria-label={`Edit ${row[columns[0]?.field] ?? row.id}`}>
                                     <i className="fa-solid fa-pencil" />
                                 </Link>
                                 <button type="button" className="btn btn-link text-danger p-0" aria-label={`Remove ${row[columns[0]?.field] ?? row.id}`} onClick={() => setPending(row)}>
