@@ -1,0 +1,206 @@
+{
+    "id": "f8c4e2a1-9b3d-4c5e-8f7a-1d2e3f4a5b6c",
+    "title": "Assets",
+    "className": "Asset",
+    "modelCategory": "Core",
+    "listingType": "Table",
+    "accesses": [
+        "assets"
+    ],
+    "frontendUrl": "/images/assets/{{code}}",
+    "searchableInCms": true,
+    "searchableInFrontend": true,
+    "enableVersioning": false,
+    "fields": [
+        {
+            "widget": "Text",
+            "label": "Title:",
+            "field": "title",
+            "constraints": [
+                "Required",
+                "Unique"
+            ],
+            "sqlQuery": null,
+            "showInListingTable": true,
+            "listingWidth": 250,
+            "listingTitle": null,
+            "queryableInCmsSearch": true
+        },
+        {
+            "widget": "Text",
+            "label": "Code:",
+            "field": "code",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": true,
+            "listingWidth": 120,
+            "listingTitle": null,
+            "queryableInCmsSearch": true
+        },
+        {
+            "widget": "Text",
+            "label": "Alt:",
+            "field": "alt",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Textarea",
+            "label": "Description:",
+            "field": "description",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": true
+        },
+        {
+            "widget": "Text",
+            "label": "URL (if hyperlinked):",
+            "field": "url",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "File name:",
+            "field": "fileName",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": true,
+            "listingWidth": 200,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "File type:",
+            "field": "fileType",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "File size:",
+            "field": "fileSize",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "File location:",
+            "field": "fileLocation",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "File extension:",
+            "field": "fileExtension",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "is folder:",
+            "field": "isFolder",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "Parent:",
+            "field": "parentId",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "is image:",
+            "field": "isImage",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "Width:",
+            "field": "width",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Text",
+            "label": "Height:",
+            "field": "height",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Checkbox",
+            "label": "Hide from search:",
+            "field": "hideFromSearch",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": false
+        },
+        {
+            "widget": "Textarea",
+            "label": "Searchable keywords:",
+            "field": "searchKeywords",
+            "constraints": [],
+            "sqlQuery": null,
+            "showInListingTable": false,
+            "listingWidth": null,
+            "listingTitle": null,
+            "queryableInCmsSearch": true
+        }
+    ]
+}
