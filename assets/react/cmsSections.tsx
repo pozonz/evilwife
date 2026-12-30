@@ -23,7 +23,7 @@ export const CmsSections = ({ cmsSectionId }: { cmsSectionId: string }) => {
             .then((data) => {
                 if (!cancelled) {
                     const items = Array.isArray(data) ? data : [];
-                    setRows(items.filter((row) => String(row.id) !== 'admin'));
+                    setRows(items.filter((row) => !['admin', 'assets'].includes(String(row.id))));
                 }
             })
             .catch(() => {

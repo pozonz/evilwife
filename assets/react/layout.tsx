@@ -13,6 +13,8 @@ type ModelItem = {
     accesses: string[];
 };
 
+const RESERVED_CMS_SECTION_IDS = new Set(['admin', 'assets']);
+
 const fetchJson = async <T,>(url: string, fallback: T): Promise<T> => {
     const response = await fetch(url, {
         credentials: 'same-origin',
@@ -64,10 +66,17 @@ export const CmsLayout = () => {
     const parts = path === '' ? [] : path.split('/');
 
     const cmsSectionId = useMemo(() => {
-        if (parts[0]) {
-            const match = cmsSections.find((item) => String(item.id) === String(parts[0]));
+        const segment = parts[0] ? String(parts[0]) : null;
+        if (segment) {
+            if (RESERVED_CMS_SECTION_IDS.has(segment)) {
+                return segment;
+            }
+            const match = cmsSections.find((item) => String(item.id) === segment);
             if (match) {
                 return String(match.id);
+            }
+            if (cmsSections.length === 0) {
+                return segment;
             }
         }
         return cmsSections[0] ? String(cmsSections[0].id) : null;
@@ -91,6 +100,7 @@ export const CmsLayout = () => {
     const modelsSelected = Boolean(cmsSectionId && (path === `${cmsSectionId}/models` || path.startsWith(`${cmsSectionId}/model/`)));
     const modelBlocksSelected = Boolean(cmsSectionId && (path === `${cmsSectionId}/model-blocks` || path.startsWith(`${cmsSectionId}/model-block/`)));
     const cmsSectionsToolSelected = Boolean(cmsSectionId && (path === `${cmsSectionId}/cms-sections` || path.startsWith(`${cmsSectionId}/cms-section/`)));
+    const hideTreeNav = cmsSectionId === 'assets';
 
     return (
         <div className="d-flex flex-row align-items-stretch min-vh-100">
@@ -126,6 +136,7 @@ export const CmsLayout = () => {
                 </header>
 
                 <div className="d-flex flex-grow-1 min-h-0">
+                    {!hideTreeNav ? (
                     <nav className="cms-nav-tree bg-body border-end p-3 flex-shrink-0 overflow-y-auto" id="cmsNavTree">
                         {cmsSectionId === 'admin' ? (
                             <>
@@ -157,6 +168,7 @@ export const CmsLayout = () => {
                             })}
                         </ul>
                     </nav>
+                    ) : null}
 
                     <main className="d-flex flex-column flex-grow-1 min-w-0 bg-body">
                         <div className="cms-content d-flex flex-column flex-grow-1">

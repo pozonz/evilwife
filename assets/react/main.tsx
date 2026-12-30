@@ -19,6 +19,7 @@ import { ModelBlock } from './modelBlock';
 import { ModelBlocks } from './modelBlocks';
 import { TwoFactor } from './twoFactor';
 import { TwoFactorSettings } from './twoFactorSettings';
+import { AssetsPage } from './assetsPage';
 
 const ModelsRoute = () => {
     const { cmsSectionId } = useParams();
@@ -86,6 +87,14 @@ const DaoRoute = () => {
     return <Dao className={resolvedModelId} id={resolvedDaoId} cmsSectionId={cmsSectionId} />;
 };
 
+const CmsSectionHomeRoute = () => {
+    const { cmsSectionId } = useParams();
+    if (cmsSectionId === 'assets') {
+        return <AssetsPage />;
+    }
+    return <Dashboard />;
+};
+
 const root = document.getElementById('cms-app');
 if (root) {
     createRoot(root).render(
@@ -108,7 +117,7 @@ if (root) {
                         <Route path="/manage/:cmsSectionId/cms-section/:id" element={<CmsSectionRoute />} />
                         <Route path="/manage/:cmsSectionId/:modelId/:daoId" element={<DaoRoute />} />
                         <Route path="/manage/:cmsSectionId/:modelId" element={<DaosRoute />} />
-                        <Route path="/manage/:cmsSectionId" element={<Dashboard />} />
+                        <Route path="/manage/:cmsSectionId" element={<CmsSectionHomeRoute />} />
                     </Route>
                 </Route>
             </Routes>

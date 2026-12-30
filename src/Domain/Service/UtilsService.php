@@ -17,6 +17,9 @@ class UtilsService
 {
     public const FIELD_COLUMN = 'text COLLATE utf8mb4_unicode_ci DEFAULT NULL';
 
+    /** @var list<string> */
+    private const RESERVED_CMS_SECTION_IDS = ['admin', 'assets'];
+
     /**
      * @param $className
      * @return string|null
@@ -39,18 +42,15 @@ class UtilsService
     {
         $items = self::getStoredCmsSections();
 
-        $admin = new \stdClass();
-        $admin->id = 'admin';
-        $admin->title = 'Admin';
-        $admin->icon = 'fa-solid fa-gear';
-        $items[] = $admin;
+        $items[] = self::manualCmsSection('assets', 'Assets', 'fa-solid fa-photo-film');
+        $items[] = self::manualCmsSection('admin', 'Admin', 'fa-solid fa-gear');
 
         return $items;
     }
 
     public static function getCmsSectionById(string $id): ?CmsSection
     {
-        if (!preg_match('/^[a-z0-9-]+$/', $id) || $id === 'admin') {
+        if (!preg_match('/^[a-z0-9-]+$/', $id) || self::isReservedCmsSectionId($id)) {
             return null;
         }
 
@@ -94,7 +94,7 @@ class UtilsService
 
     public static function writeCmsSection(CmsSection $item): void
     {
-        if (!preg_match('/^[a-z0-9-]+$/', $item->id) || $item->id === 'admin') {
+        if (!preg_match('/^[a-z0-9-]+$/', $item->id) || self::isReservedCmsSectionId($item->id)) {
             return;
         }
 
@@ -108,7 +108,7 @@ class UtilsService
 
     public static function deleteCmsSection(string $id): void
     {
-        if (!preg_match('/^[a-z0-9-]+$/', $id) || $id === 'admin') {
+        if (!preg_match('/^[a-z0-9-]+$/', $id) || self::isReservedCmsSectionId($id)) {
             return;
         }
 
@@ -407,6 +407,21 @@ class UtilsService
     private static function cmsSectionDir(): string
     {
         return dirname(__DIR__) . '/Data/CmsSection';
+    }
+
+    private static function isReservedCmsSectionId(string $id): bool
+    {
+        return in_array($id, self::RESERVED_CMS_SECTION_IDS, true);
+    }
+
+    private static function manualCmsSection(string $id, string $title, string $icon): \stdClass
+    {
+        $section = new \stdClass();
+        $section->id = $id;
+        $section->title = $title;
+        $section->icon = $icon;
+
+        return $section;
     }
 
     /**
