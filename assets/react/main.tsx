@@ -13,6 +13,8 @@ import { CmsLayout } from './layout';
 import { Login } from './login';
 import { Model } from './model';
 import { Models } from './models';
+import { MenuItem } from './menuItem';
+import { MenuItems } from './menuItems';
 import { ModelBlock } from './modelBlock';
 import { ModelBlocks } from './modelBlocks';
 import { TwoFactor } from './twoFactor';
@@ -48,6 +50,22 @@ const ModelBlockRoute = () => {
         return null;
     }
     return <ModelBlock id={id} />;
+};
+
+const MenuItemsRoute = () => {
+    const { menuItemId } = useParams();
+    if (!menuItemId) {
+        return null;
+    }
+    return <MenuItems menuItemId={menuItemId} />;
+};
+
+const MenuItemRoute = () => {
+    const { id } = useParams();
+    if (!id) {
+        return null;
+    }
+    return <MenuItem id={id} />;
 };
 
 const DaosRoute = () => {
@@ -86,6 +104,8 @@ if (root) {
                         <Route path="/manage/:menuItemId/model/:className" element={<ModelRoute />} />
                         <Route path="/manage/:menuItemId/model-blocks" element={<ModelBlocksRoute />} />
                         <Route path="/manage/:menuItemId/model-block/:id" element={<ModelBlockRoute />} />
+                        <Route path="/manage/:menuItemId/menu-items" element={<MenuItemsRoute />} />
+                        <Route path="/manage/:menuItemId/menu-item/:id" element={<MenuItemRoute />} />
                         <Route path="/manage/:menuItemId/:modelId/:daoId" element={<DaoRoute />} />
                         <Route path="/manage/:menuItemId/:modelId" element={<DaosRoute />} />
                         <Route path="/manage/:menuItemId" element={<Dashboard />} />

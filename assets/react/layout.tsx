@@ -58,7 +58,7 @@ export const CmsLayout = () => {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [location.pathname]);
 
     const path = location.pathname.replace(/^\/manage\/?/, '');
     const parts = path === '' ? [] : path.split('/');
@@ -90,6 +90,7 @@ export const CmsLayout = () => {
 
     const modelsSelected = Boolean(menuItemId && (path === `${menuItemId}/models` || path.startsWith(`${menuItemId}/model/`)));
     const modelBlocksSelected = Boolean(menuItemId && (path === `${menuItemId}/model-blocks` || path.startsWith(`${menuItemId}/model-block/`)));
+    const menuItemsSelected = Boolean(menuItemId && (path === `${menuItemId}/menu-items` || path.startsWith(`${menuItemId}/menu-item/`)));
 
     return (
         <div className="d-flex flex-row align-items-stretch min-vh-100">
@@ -135,6 +136,9 @@ export const CmsLayout = () => {
                                     </li>
                                     <li className="nav-item w-100">
                                         <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${modelBlocksSelected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${menuItemId}/model-blocks`} aria-current={modelBlocksSelected ? 'page' : undefined}>Model blocks</Link>
+                                    </li>
+                                    <li className="nav-item w-100">
+                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${menuItemsSelected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${menuItemId}/menu-items`} aria-current={menuItemsSelected ? 'page' : undefined}>Menu items</Link>
                                     </li>
                                 </ul>
                             </>
