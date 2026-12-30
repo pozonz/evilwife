@@ -118,7 +118,7 @@ abstract class Dao implements \JsonSerializable
 
         foreach (array_keys(UtilsService::columnsFromModel($model)) as $field) {
             $value = $this->{$field};
-            if (($widgets[$field] ?? null) === 'Content blocks') {
+            if (($widgets[$field] ?? null) === 'Model blocks') {
                 $decoded = is_string($value) ? json_decode($value, true) : $value;
                 $json->{$field} = is_array($decoded) ? $decoded : [];
                 continue;

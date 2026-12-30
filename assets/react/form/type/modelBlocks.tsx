@@ -126,7 +126,7 @@ const BlockField = ({ keys, field }: { keys: string[]; field: any }) => {
     );
 };
 
-export const ContentBlocks = ({ keys = [] }: { keys: Array<string> }) => {
+export const ModelBlocks = ({ keys = [] }: { keys: Array<string> }) => {
     const { schema, value } = getInfo(keys);
     const blocks = Array.isArray(schema.blocks) ? schema.blocks : [];
     const items = Array.isArray(value) ? value : [];
@@ -140,7 +140,7 @@ export const ContentBlocks = ({ keys = [] }: { keys: Array<string> }) => {
     };
 
     return (
-        <div className="content-blocks">
+        <div className="model-blocks">
             <label className="form-label">{schema.label}</label>
             <div className="row g-3 mb-3">
                 <div className="col-md-6">
@@ -155,8 +155,8 @@ export const ContentBlocks = ({ keys = [] }: { keys: Array<string> }) => {
             {items.map((item: any, index: number) => {
                 const block = blocks.find((entry: any) => entry.id === item?.block);
                 return (
-                    <div className="content-block" key={`${item?.block ?? 'block'}-${index}`}>
-                        <div className="content-block-head">
+                    <div className="model-block" key={`${item?.block ?? 'block'}-${index}`}>
+                        <div className="model-block-head">
                             <span>{block?.title || 'Block'}</span>
                             <button
                                 type="button"
@@ -166,7 +166,7 @@ export const ContentBlocks = ({ keys = [] }: { keys: Array<string> }) => {
                                 <i className="fa-solid fa-xmark" />
                             </button>
                         </div>
-                        <div className="content-block-body">
+                        <div className="model-block-body">
                             <div className="row g-3">
                                 {(block?.items || []).map((field: any) => (
                                     field.widget === 'Hidden' || field.widget === 'Placeholder' ? null : (

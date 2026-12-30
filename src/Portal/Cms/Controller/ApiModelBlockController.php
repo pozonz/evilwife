@@ -2,9 +2,9 @@
 
 namespace Pozo\EvilWife\Portal\Cms\Controller;
 
-use Pozo\EvilWife\Domain\Model\Dto\PageBlock;
-use Pozo\EvilWife\Domain\Model\Dto\PageBlockItem;
-use Pozo\EvilWife\Domain\Model\Form\PageBlockForm;
+use Pozo\EvilWife\Domain\Model\Dto\ModelBlock;
+use Pozo\EvilWife\Domain\Model\Dto\ModelBlockItem;
+use Pozo\EvilWife\Domain\Model\Form\ModelBlockForm;
 use Pozo\EvilWife\Domain\Service\ModelService;
 use Pozo\EvilWife\Domain\Service\UtilsService;
 use Ramsey\Uuid\Uuid;
@@ -18,30 +18,30 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[AsController]
 #[IsGranted('ROLE_ADMIN')]
-class ApiPageBlockController extends AbstractController
+class ApiModelBlockController extends AbstractController
 {
     public function __construct(
         private readonly ModelService $models,
     ) {}
 
-    #[Route('/manage/api/page-blocks', name: 'manage_page_blocks')]
+    #[Route('/manage/api/model-blocks', name: 'manage_model_blocks')]
     public function list(): Response
     {
-        return $this->json(UtilsService::getPageBlocks());
+        return $this->json(UtilsService::getModelBlocks());
     }
 
-    #[Route('/manage/api/page-block/{id}/schema', name: 'manage_page_block_schema', requirements: ['id' => '[a-z0-9-]*'])]
+    #[Route('/manage/api/model-block/{id}/schema', name: 'manage_model_block_schema', requirements: ['id' => '[a-z0-9-]*'])]
     public function schema(string $id): Response
     {
-        $form = $this->createForm(PageBlockForm::class, new PageBlock(), [
+        $form = $this->createForm(ModelBlockForm::class, new ModelBlock(), [
             'csrf_protection' => false,
         ]);
 
-        $data = UtilsService::getPageBlockById($id);
+        $data = UtilsService::getModelBlockById($id);
         if (!$data && $id === 'new') {
-            $data = new PageBlock();
+            $data = new ModelBlock();
             $data->id = Uuid::uuid4()->toString();
-            $item = new PageBlockItem();
+            $item = new ModelBlockItem();
             $item->widget = 'Text';
             $data->items = [$item];
         }
@@ -52,34 +52,34 @@ class ApiPageBlockController extends AbstractController
         ]);
     }
 
-    #[Route('/manage/api/page-block/validate', name: 'manage_page_block_validate')]
+    #[Route('/manage/api/model-block/validate', name: 'manage_model_block_validate')]
     public function validate(Request $request): Response
     {
         $data = json_decode($request->getContent(), true);
         if (is_array($data)) {
-            $data['fileName'] = UtilsService::pageBlockFileName((string) ($data['title'] ?? ''));
+            $data['fileName'] = UtilsService::modelBlockFileName((string) ($data['title'] ?? ''));
         }
-        $errors = $this->models->validate($data, PageBlock::class, [NotBlank::class]);
+        $errors = $this->models->validate($data, ModelBlock::class, [NotBlank::class]);
 
         return $this->json([
             'errors' => $errors,
         ]);
     }
 
-    #[Route('/manage/api/page-block/save', name: 'manage_page_block_save')]
+    #[Route('/manage/api/model-block/save', name: 'manage_model_block_save')]
     public function save(Request $request): Response
     {
         $data = json_decode($request->getContent(), true);
         if (is_array($data)) {
             $data['id'] = $data['id'] ?? Uuid::uuid4()->toString();
-            $data['fileName'] = UtilsService::pageBlockFileName((string) ($data['title'] ?? ''));
+            $data['fileName'] = UtilsService::modelBlockFileName((string) ($data['title'] ?? ''));
         }
-        $errors = $this->models->validate($data, PageBlock::class);
+        $errors = $this->models->validate($data, ModelBlock::class);
 
         $saved = null;
         if (!$errors && is_array($data)) {
-            $saved = $this->models->unserialize($data, PageBlock::class);
-            UtilsService::writePageBlock($saved);
+            $saved = $this->models->unserialize($data, ModelBlock::class);
+            UtilsService::writeModelBlock($saved);
         }
 
         return $this->json([
@@ -88,10 +88,10 @@ class ApiPageBlockController extends AbstractController
         ]);
     }
 
-    #[Route('/manage/api/page-block/{id}/delete', name: 'manage_page_block_delete', requirements: ['id' => '[a-z0-9-]*'], methods: ['POST'])]
+    #[Route('/manage/api/model-block/{id}/delete', name: 'manage_model_block_delete', requirements: ['id' => '[a-z0-9-]*'], methods: ['POST'])]
     public function delete(string $id): Response
     {
-        UtilsService::deletePageBlock($id);
+        UtilsService::deleteModelBlock($id);
 
         return $this->json([
             'errors' => [],

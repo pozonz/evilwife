@@ -86,7 +86,7 @@
             "queryableInCmsSearch": false
         },
         {
-            "widget": "Content blocks",
+            "widget": "Model blocks",
             "label": "xxx",
             "field": "xxx",
             "constraints": [],

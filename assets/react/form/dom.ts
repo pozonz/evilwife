@@ -6,8 +6,8 @@ import { Checkbox } from './type/checkbox';
 import { Textarea } from './type/textarea';
 import { Wysiwyg } from './type/wysiwyg';
 import { ModelFieldCollection } from './collection/modelFieldForm';
-import { PageBlockItemCollection } from './collection/pageBlockItemForm';
-import { ContentBlocks } from './type/contentBlocks';
+import { ModelBlockItemCollection } from './collection/modelBlockItemForm';
+import { ModelBlocks } from './type/modelBlocks';
 import { ComponentType } from 'react';
 
 export const getType = (field: any) => {
@@ -24,8 +24,8 @@ export const getType = (field: any) => {
         date: Text,
         datetime: Text,
         model_field_form: ModelFieldCollection,
-        page_block_item_form: PageBlockItemCollection,
-        content_blocks: ContentBlocks,
+        model_block_item_form: ModelBlockItemCollection,
+        model_blocks: ModelBlocks,
     };
     return (types[type as keyof typeof types] || Text) as ComponentType<{ keys: Array<string> }>;
 };

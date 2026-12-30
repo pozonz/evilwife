@@ -6,8 +6,8 @@ use Cocur\Slugify\Slugify;
 use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
-use Pozo\EvilWife\Domain\Model\Dto\PageBlock;
-use Pozo\EvilWife\Domain\Model\Dto\PageBlockItem;
+use Pozo\EvilWife\Domain\Model\Dto\ModelBlock;
+use Pozo\EvilWife\Domain\Model\Dto\ModelBlockItem;
 use Pozo\EvilWife\Domain\Repository\Dao;
 use Pozo\EvilWife\Domain\Repository\Sql;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
@@ -76,19 +76,19 @@ class UtilsService
         return null;
     }
 
-    public static function pageBlockFileName(string $title): string
+    public static function modelBlockFileName(string $title): string
     {
         $slug = (new Slugify())->slugify($title);
         return $slug === '' ? '' : 'block-' . $slug . '.twig';
     }
 
-    public static function getPageBlockById(string $id): ?PageBlock
+    public static function getModelBlockById(string $id): ?ModelBlock
     {
         if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id)) {
             return null;
         }
 
-        $path = self::pageBlockDir() . '/' . $id . '.json';
+        $path = self::modelBlockDir() . '/' . $id . '.json';
         if (!is_file($path)) {
             return null;
         }
@@ -98,18 +98,18 @@ class UtilsService
             return null;
         }
 
-        return ModelService::getInstance()->unserialize($data, PageBlock::class);
+        return ModelService::getInstance()->unserialize($data, ModelBlock::class);
     }
 
-    public static function getPageBlocks(): array
+    public static function getModelBlocks(): array
     {
         $blocks = [];
-        foreach (glob(self::pageBlockDir() . '/*.json') ?: [] as $path) {
+        foreach (glob(self::modelBlockDir() . '/*.json') ?: [] as $path) {
             $data = json_decode((string) file_get_contents($path), true);
             if (!is_array($data)) {
                 continue;
             }
-            $blocks[] = ModelService::getInstance()->unserialize($data, PageBlock::class);
+            $blocks[] = ModelService::getInstance()->unserialize($data, ModelBlock::class);
         }
         return $blocks;
     }
@@ -117,13 +117,13 @@ class UtilsService
     /**
      * @return list<array{id: string, title: string, items: list<array<string, mixed>>}>
      */
-    public static function pageBlockCatalog(?Connection $connection = null): array
+    public static function modelBlockCatalog(?Connection $connection = null): array
     {
         $catalog = [];
-        foreach (self::getPageBlocks() as $block) {
+        foreach (self::getModelBlocks() as $block) {
             $items = [];
             foreach ($block->items as $item) {
-                if (!$item instanceof PageBlockItem || !preg_match('/^[a-z][A-Za-z0-9]*$/', $item->id)) {
+                if (!$item instanceof ModelBlockItem || !preg_match('/^[a-z][A-Za-z0-9]*$/', $item->id)) {
                     continue;
                 }
                 $entry = [
@@ -146,13 +146,13 @@ class UtilsService
         return $catalog;
     }
 
-    public static function writePageBlock(PageBlock $block): void
+    public static function writeModelBlock(ModelBlock $block): void
     {
         if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $block->id)) {
             return;
         }
 
-        $dir = self::pageBlockDir();
+        $dir = self::modelBlockDir();
         if (!is_dir($dir)) {
             mkdir($dir, 0775, true);
         }
@@ -160,13 +160,13 @@ class UtilsService
         file_put_contents($dir . '/' . $block->id . '.json', self::jsonSource($block));
     }
 
-    public static function deletePageBlock(string $id): void
+    public static function deleteModelBlock(string $id): void
     {
         if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id)) {
             return;
         }
 
-        $path = self::pageBlockDir() . '/' . $id . '.json';
+        $path = self::modelBlockDir() . '/' . $id . '.json';
         if (is_file($path)) {
             unlink($path);
         }
@@ -314,9 +314,9 @@ class UtilsService
         return $choices;
     }
 
-    private static function pageBlockDir(): string
+    private static function modelBlockDir(): string
     {
-        return dirname(__DIR__) . '/Data/PageBlock';
+        return dirname(__DIR__) . '/Data/ModelBlock';
     }
 
     private static function daoDir(string $className): string

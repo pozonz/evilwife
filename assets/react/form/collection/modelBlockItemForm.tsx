@@ -145,7 +145,7 @@ const Item = ({ itemKeys, rowId, fields }: { itemKeys: string[]; rowId: string; 
     );
 };
 
-export const PageBlockItemCollection = ({ keys = [] }: { keys: Array<string> }) => {
+export const ModelBlockItemCollection = ({ keys = [] }: { keys: Array<string> }) => {
     const { schema, value } = getInfo(keys);
     const { update, validate } = useFormStore.getState();
 

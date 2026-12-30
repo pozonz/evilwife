@@ -1,22 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-type PageBlockRow = {
+type ModelBlockRow = {
     id: string;
     title: string;
     fileName: string;
     dataType: string;
 };
 
-export const PageBlocks = ({ menuItemId }: { menuItemId: string }) => {
+export const ModelBlocks = ({ menuItemId }: { menuItemId: string }) => {
     const listBase = `/manage/${menuItemId}`;
-    const [rows, setRows] = useState<PageBlockRow[]>([]);
-    const [pending, setPending] = useState<PageBlockRow | null>(null);
+    const [rows, setRows] = useState<ModelBlockRow[]>([]);
+    const [pending, setPending] = useState<ModelBlockRow | null>(null);
 
     useEffect(() => {
         let cancelled = false;
 
-        fetch('/manage/api/page-blocks', {
+        fetch('/manage/api/model-blocks', {
             credentials: 'same-origin',
             headers: { Accept: 'application/json' },
         })
@@ -42,7 +42,7 @@ export const PageBlocks = ({ menuItemId }: { menuItemId: string }) => {
             return;
         }
 
-        const response = await fetch(`/manage/api/page-block/${pending.id}/delete`, {
+        const response = await fetch(`/manage/api/model-block/${pending.id}/delete`, {
             method: 'POST',
             credentials: 'same-origin',
             headers: { Accept: 'application/json' },
@@ -57,7 +57,7 @@ export const PageBlocks = ({ menuItemId }: { menuItemId: string }) => {
     return (
         <>
             <div className="d-flex justify-content-end mb-3">
-                <Link to={`${listBase}/page-block/new`} className="btn btn-primary">Add page block</Link>
+                <Link to={`${listBase}/model-block/new`} className="btn btn-primary">Add model block</Link>
             </div>
             <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -75,7 +75,7 @@ export const PageBlocks = ({ menuItemId }: { menuItemId: string }) => {
                             <td>{row.fileName}</td>
                             <td>{row.dataType}</td>
                             <td className="text-end text-nowrap">
-                                <Link to={`${listBase}/page-block/${row.id}`} className="text-body me-3" aria-label={`Edit ${row.title}`}>
+                                <Link to={`${listBase}/model-block/${row.id}`} className="text-body me-3" aria-label={`Edit ${row.title}`}>
                                     <i className="fa-solid fa-pencil" />
                                 </Link>
                                 <button type="button" className="btn btn-link text-danger p-0" aria-label={`Remove ${row.title}`} onClick={() => setPending(row)}>
@@ -89,11 +89,11 @@ export const PageBlocks = ({ menuItemId }: { menuItemId: string }) => {
 
             {pending ? (
                 <>
-                    <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="delete-page-block-title">
+                    <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="delete-model-block-title">
                         <div className="modal-dialog modal-dialog-centered">
                             <div className="modal-content">
                                 <div className="modal-header">
-                                    <h2 className="modal-title fs-5" id="delete-page-block-title">Delete page block</h2>
+                                    <h2 className="modal-title fs-5" id="delete-model-block-title">Delete model block</h2>
                                     <button type="button" className="btn-close" aria-label="Close" onClick={() => setPending(null)} />
                                 </div>
                                 <div className="modal-body">

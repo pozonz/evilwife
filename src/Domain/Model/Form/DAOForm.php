@@ -46,7 +46,7 @@ class DAOForm extends AbstractType
     private function fieldType(string $widget): string
     {
         return match ($widget) {
-            'Content blocks' => ContentBlocksType::class,
+            'Model blocks' => ModelBlocksType::class,
             'Asset files picker', 'Asset picker', 'Text' => TextType::class,
             'Checkbox' => CheckboxType::class,
             'Choice', 'Choice multi', 'Choice sortable', 'Choice tree', 'Choice tree multi' => ChoiceType::class,
@@ -84,11 +84,11 @@ class DAOForm extends AbstractType
             ];
         }
 
-        if ($widget === 'Content blocks') {
+        if ($widget === 'Model blocks') {
             return [
                 'label' => $label,
                 'required' => false,
-                'blocks' => UtilsService::pageBlockCatalog($connection),
+                'blocks' => UtilsService::modelBlockCatalog($connection),
             ];
         }
 

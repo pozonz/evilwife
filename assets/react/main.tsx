@@ -12,8 +12,8 @@ import { Dashboard } from './dashboard';
 import { Login } from './login';
 import { Model } from './model';
 import { Models } from './models';
-import { PageBlock } from './pageBlock';
-import { PageBlocks } from './pageBlocks';
+import { ModelBlock } from './modelBlock';
+import { ModelBlocks } from './modelBlocks';
 import { TwoFactor } from './twoFactor';
 import { TwoFactorSettings } from './twoFactorSettings';
 
@@ -33,20 +33,20 @@ const ModelRoute = () => {
     return <Model className={className} />;
 };
 
-const PageBlocksRoute = () => {
+const ModelBlocksRoute = () => {
     const { menuItemId } = useParams();
     if (!menuItemId) {
         return null;
     }
-    return <PageBlocks menuItemId={menuItemId} />;
+    return <ModelBlocks menuItemId={menuItemId} />;
 };
 
-const PageBlockRoute = () => {
+const ModelBlockRoute = () => {
     const { id } = useParams();
     if (!id) {
         return null;
     }
-    return <PageBlock id={id} />;
+    return <ModelBlock id={id} />;
 };
 
 const DaosRoute = () => {
@@ -82,8 +82,8 @@ if (root) {
                     <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
                     <Route path="/manage/:menuItemId/models" element={<ModelsRoute />} />
                     <Route path="/manage/:menuItemId/model/:className" element={<ModelRoute />} />
-                    <Route path="/manage/:menuItemId/page-blocks" element={<PageBlocksRoute />} />
-                    <Route path="/manage/:menuItemId/page-block/:id" element={<PageBlockRoute />} />
+                    <Route path="/manage/:menuItemId/model-blocks" element={<ModelBlocksRoute />} />
+                    <Route path="/manage/:menuItemId/model-block/:id" element={<ModelBlockRoute />} />
                     <Route path="/manage/:menuItemId/:modelId/:daoId" element={<DaoRoute />} />
                     <Route path="/manage/:menuItemId/:modelId" element={<DaosRoute />} />
                     <Route path="/manage/:menuItemId" element={<Dashboard />} />

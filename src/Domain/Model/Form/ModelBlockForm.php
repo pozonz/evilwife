@@ -2,7 +2,7 @@
 
 namespace Pozo\EvilWife\Domain\Model\Form;
 
-use Pozo\EvilWife\Domain\Model\Dto\PageBlock;
+use Pozo\EvilWife\Domain\Model\Dto\ModelBlock;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -10,12 +10,12 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class PageBlockForm extends AbstractType
+class ModelBlockForm extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $dataTypes = array_combine(PageBlock::DATA_TYPES, PageBlock::DATA_TYPES);
-        $tags = array_combine(PageBlock::TAGS, PageBlock::TAGS);
+        $dataTypes = array_combine(ModelBlock::DATA_TYPES, ModelBlock::DATA_TYPES);
+        $tags = array_combine(ModelBlock::TAGS, ModelBlock::TAGS);
 
         $builder
             ->add('title', TextType::class, [
@@ -43,7 +43,7 @@ class PageBlockForm extends AbstractType
             ])
             ->add('items', CollectionType::class, [
                 'label' => 'Items',
-                'entry_type' => PageBlockItemForm::class,
+                'entry_type' => ModelBlockItemForm::class,
                 'entry_options' => ['label' => false],
                 'allow_add' => true,
                 'allow_delete' => true,
@@ -55,7 +55,7 @@ class PageBlockForm extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => PageBlock::class,
+            'data_class' => ModelBlock::class,
             'validation_groups' => false,
         ]);
     }

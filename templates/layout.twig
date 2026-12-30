@@ -54,14 +54,14 @@
                 <nav class="cms-nav-tree bg-body border-end p-3 flex-shrink-0 overflow-y-auto" id="cmsNavTree">
                     {% if menuItemId|default('') == 'admin' %}
                         {% set modelsSelected = path == menuItemId ~ '/models' or path starts with menuItemId ~ '/model/' %}
-                        {% set pageBlocksSelected = path == menuItemId ~ '/page-blocks' or path starts with menuItemId ~ '/page-block/' %}
+                        {% set modelBlocksSelected = path == menuItemId ~ '/model-blocks' or path starts with menuItemId ~ '/model-block/' %}
                         <div class="cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0">Tools</div>
                         <ul class="nav flex-column flex-nowrap w-100">
                             <li class="nav-item w-100">
                                 <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ modelsSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/models"{% if modelsSelected %} aria-current="page"{% endif %}>Models</a>
                             </li>
                             <li class="nav-item w-100">
-                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ pageBlocksSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/page-blocks"{% if pageBlocksSelected %} aria-current="page"{% endif %}>Page blocks</a>
+                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ modelBlocksSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/model-blocks"{% if modelBlocksSelected %} aria-current="page"{% endif %}>Model blocks</a>
                             </li>
                         </ul>
                     {% endif %}

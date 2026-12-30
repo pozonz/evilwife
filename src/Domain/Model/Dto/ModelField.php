@@ -15,7 +15,7 @@ class ModelField
         'Choice sortable',
         'Choice tree',
         'Choice tree multi',
-        'Content blocks',
+        'Model blocks',
         'Date & time picker',
         'Date picker',
         'Email',

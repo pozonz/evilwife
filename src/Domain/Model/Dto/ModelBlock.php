@@ -5,7 +5,7 @@ namespace Pozo\EvilWife\Domain\Model\Dto;
 use Pozo\EvilWife\Domain\Model\Form\Constraints\ContraintUnqiue;
 use Symfony\Component\Validator\Constraints as Assert;
 
-class PageBlock
+class ModelBlock
 {
     public const DATA_TYPES = [
         'Customised',
@@ -40,7 +40,7 @@ class PageBlock
     #[Assert\All([new Assert\Choice(choices: self::TAGS)])]
     public array $tags = [];
 
-    /** @var list<PageBlockItem> */
+    /** @var list<ModelBlockItem> */
     #[Assert\Valid]
     public array $items = [];
 }

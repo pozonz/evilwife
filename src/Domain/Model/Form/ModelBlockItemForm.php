@@ -2,7 +2,7 @@
 
 namespace Pozo\EvilWife\Domain\Model\Form;
 
-use Pozo\EvilWife\Domain\Model\Dto\PageBlockItem;
+use Pozo\EvilWife\Domain\Model\Dto\ModelBlockItem;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -10,11 +10,11 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class PageBlockItemForm extends AbstractType
+class ModelBlockItemForm extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $widgets = array_combine(PageBlockItem::WIDGETS, PageBlockItem::WIDGETS);
+        $widgets = array_combine(ModelBlockItem::WIDGETS, ModelBlockItem::WIDGETS);
 
         $builder
             ->add('widget', ChoiceType::class, [
@@ -47,7 +47,7 @@ class PageBlockItemForm extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => PageBlockItem::class,
+            'data_class' => ModelBlockItem::class,
             'validation_groups' => false,
         ]);
     }
