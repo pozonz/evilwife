@@ -6,7 +6,7 @@ import { Checkbox } from './type/checkbox';
 import { Textarea } from './type/textarea';
 import { Wysiwyg } from './type/wysiwyg';
 import { ModelFieldCollection } from './collection/modelFieldForm';
-import { ModelBlockItemCollection } from './collection/modelBlockItemForm';
+import { ModelBlockFieldCollection } from './collection/modelBlockFieldForm';
 import { ModelBlocks } from './type/modelBlocks';
 import { ComponentType } from 'react';
 
@@ -24,7 +24,7 @@ export const getType = (field: any) => {
         date: Text,
         datetime: Text,
         model_field_form: ModelFieldCollection,
-        model_block_item_form: ModelBlockItemCollection,
+        model_block_field_form: ModelBlockFieldCollection,
         model_blocks: ModelBlocks,
     };
     return (types[type as keyof typeof types] || Text) as ComponentType<{ keys: Array<string> }>;

@@ -40,7 +40,7 @@ class ModelBlock
     #[Assert\All([new Assert\Choice(choices: self::TAGS)])]
     public array $tags = [];
 
-    /** @var list<ModelBlockItem> */
+    /** @var list<ModelBlockField> */
     #[Assert\Valid]
     public array $items = [];
 }

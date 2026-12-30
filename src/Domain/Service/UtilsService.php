@@ -7,7 +7,7 @@ use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
 use Pozo\EvilWife\Domain\Model\Dto\ModelBlock;
-use Pozo\EvilWife\Domain\Model\Dto\ModelBlockItem;
+use Pozo\EvilWife\Domain\Model\Dto\ModelBlockField;
 use Pozo\EvilWife\Domain\Repository\Dao;
 use Pozo\EvilWife\Domain\Repository\Sql;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
@@ -123,7 +123,7 @@ class UtilsService
         foreach (self::getModelBlocks() as $block) {
             $items = [];
             foreach ($block->items as $item) {
-                if (!$item instanceof ModelBlockItem || !preg_match('/^[a-z][A-Za-z0-9]*$/', $item->id)) {
+                if (!$item instanceof ModelBlockField || !preg_match('/^[a-z][A-Za-z0-9]*$/', $item->id)) {
                     continue;
                 }
                 $entry = [

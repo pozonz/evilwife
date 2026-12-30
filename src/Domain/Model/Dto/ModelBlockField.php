@@ -4,7 +4,7 @@ namespace Pozo\EvilWife\Domain\Model\Dto;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-class ModelBlockItem
+class ModelBlockField
 {
     public const WIDGETS = [
         'Asset files picker',

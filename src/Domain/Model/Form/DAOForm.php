@@ -4,6 +4,8 @@ namespace Pozo\EvilWife\Domain\Model\Form;
 
 use Doctrine\DBAL\Connection;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
+use Pozo\EvilWife\Domain\Model\Form\Types\ModelBlocksType;
+use Pozo\EvilWife\Domain\Model\Form\Types\WysiwygType;
 use Pozo\EvilWife\Domain\Service\UtilsService;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;

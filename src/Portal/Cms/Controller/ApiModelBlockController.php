@@ -3,7 +3,7 @@
 namespace Pozo\EvilWife\Portal\Cms\Controller;
 
 use Pozo\EvilWife\Domain\Model\Dto\ModelBlock;
-use Pozo\EvilWife\Domain\Model\Dto\ModelBlockItem;
+use Pozo\EvilWife\Domain\Model\Dto\ModelBlockField;
 use Pozo\EvilWife\Domain\Model\Form\ModelBlockForm;
 use Pozo\EvilWife\Domain\Service\ModelService;
 use Pozo\EvilWife\Domain\Service\UtilsService;
@@ -41,7 +41,7 @@ class ApiModelBlockController extends AbstractController
         if (!$data && $id === 'new') {
             $data = new ModelBlock();
             $data->id = Uuid::uuid4()->toString();
-            $item = new ModelBlockItem();
+            $item = new ModelBlockField();
             $item->widget = 'Text';
             $data->items = [$item];
         }

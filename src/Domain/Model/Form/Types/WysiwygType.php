@@ -1,6 +1,6 @@
 <?php
 
-namespace Pozo\EvilWife\Domain\Model\Form;
+namespace Pozo\EvilWife\Domain\Model\Form\Types;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
