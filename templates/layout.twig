@@ -53,15 +53,15 @@
             <div class="d-flex flex-grow-1 min-h-0">
                 <nav class="cms-nav-tree bg-body border-end p-3 flex-shrink-0 overflow-y-auto" id="cmsNavTree">
                     {% if menuItemId|default('') == 'admin' %}
-                        {% set modelsSelected = path == 'models' or path starts with 'model/' %}
-                        {% set pageBlocksSelected = path == 'page-blocks' or path starts with 'page-block/' %}
+                        {% set modelsSelected = path == menuItemId ~ '/models' or path starts with menuItemId ~ '/model/' %}
+                        {% set pageBlocksSelected = path == menuItemId ~ '/page-blocks' or path starts with menuItemId ~ '/page-block/' %}
                         <div class="cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0">Tools</div>
                         <ul class="nav flex-column flex-nowrap w-100">
                             <li class="nav-item w-100">
-                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ modelsSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/models"{% if modelsSelected %} aria-current="page"{% endif %}>Models</a>
+                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ modelsSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/models"{% if modelsSelected %} aria-current="page"{% endif %}>Models</a>
                             </li>
                             <li class="nav-item w-100">
-                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ pageBlocksSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/page-blocks"{% if pageBlocksSelected %} aria-current="page"{% endif %}>Page blocks</a>
+                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ pageBlocksSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/page-blocks"{% if pageBlocksSelected %} aria-current="page"{% endif %}>Page blocks</a>
                             </li>
                         </ul>
                     {% endif %}

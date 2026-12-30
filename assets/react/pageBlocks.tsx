@@ -8,7 +8,8 @@ type PageBlockRow = {
     dataType: string;
 };
 
-export const PageBlocks = () => {
+export const PageBlocks = ({ menuItemId }: { menuItemId: string }) => {
+    const listBase = `/manage/${menuItemId}`;
     const [rows, setRows] = useState<PageBlockRow[]>([]);
     const [pending, setPending] = useState<PageBlockRow | null>(null);
 
@@ -56,7 +57,7 @@ export const PageBlocks = () => {
     return (
         <>
             <div className="d-flex justify-content-end mb-3">
-                <Link to="/manage/page-block/new" className="btn btn-primary">Add page block</Link>
+                <Link to={`${listBase}/page-block/new`} className="btn btn-primary">Add page block</Link>
             </div>
             <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -74,7 +75,7 @@ export const PageBlocks = () => {
                             <td>{row.fileName}</td>
                             <td>{row.dataType}</td>
                             <td className="text-end text-nowrap">
-                                <Link to={`/manage/page-block/${row.id}`} className="text-body me-3" aria-label={`Edit ${row.title}`}>
+                                <Link to={`${listBase}/page-block/${row.id}`} className="text-body me-3" aria-label={`Edit ${row.title}`}>
                                     <i className="fa-solid fa-pencil" />
                                 </Link>
                                 <button type="button" className="btn btn-link text-danger p-0" aria-label={`Remove ${row.title}`} onClick={() => setPending(row)}>

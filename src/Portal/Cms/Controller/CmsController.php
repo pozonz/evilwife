@@ -29,10 +29,6 @@ class CmsController extends AbstractController
                 }
             }
         }
-        if (!$menuItemId && isset($parts[0]) && in_array($parts[0], ['models', 'model', 'page-blocks', 'page-block'], true)) {
-            $menuItemId = 'admin';
-        }
-        $modelId = $menuItemId && isset($parts[1]) && $menuItemId === (string) ($parts[0] ?? '') ? $parts[1] : null;
         if (!$menuItemId && $menuItems) {
             $menuItemId = (string) $menuItems[0]->id;
         }
@@ -42,6 +38,16 @@ class CmsController extends AbstractController
             $accesses = array_map('strval', $model->accesses);
             if ($menuItemId && in_array((string) $menuItemId, $accesses, true)) {
                 $dataModels[] = $model;
+            }
+        }
+
+        $modelId = null;
+        if ($menuItemId && isset($parts[1]) && $menuItemId === (string) ($parts[0] ?? '')) {
+            foreach ($dataModels as $model) {
+                if ((string) $model->id === (string) $parts[1]) {
+                    $modelId = (string) $model->id;
+                    break;
+                }
             }
         }
 

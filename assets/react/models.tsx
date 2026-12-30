@@ -8,7 +8,8 @@ type ModelRow = {
     modelCategory: string;
 };
 
-export const Models = () => {
+export const Models = ({ menuItemId }: { menuItemId: string }) => {
+    const listBase = `/manage/${menuItemId}`;
     const [rows, setRows] = useState<ModelRow[]>([]);
     const [pending, setPending] = useState<ModelRow | null>(null);
 
@@ -56,7 +57,7 @@ export const Models = () => {
     return (
         <>
             <div className="d-flex justify-content-end mb-3">
-                <Link to="/manage/model/new" className="btn btn-primary">Add model</Link>
+                <Link to={`${listBase}/model/new`} className="btn btn-primary">Add model</Link>
             </div>
             <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -74,7 +75,7 @@ export const Models = () => {
                             <td>{row.title}</td>
                             <td>{row.modelCategory}</td>
                             <td className="text-end text-nowrap">
-                                <Link to={`/manage/model/${row.id}`} className="text-body me-3" aria-label={`Edit ${row.className}`}>
+                                <Link to={`${listBase}/model/${row.id}`} className="text-body me-3" aria-label={`Edit ${row.className}`}>
                                     <i className="fa-solid fa-pencil" />
                                 </Link>
                                 <button type="button" className="btn btn-link text-danger p-0" aria-label={`Remove ${row.className}`} onClick={() => setPending(row)}>

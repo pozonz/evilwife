@@ -17,12 +17,28 @@ import { PageBlocks } from './pageBlocks';
 import { TwoFactor } from './twoFactor';
 import { TwoFactorSettings } from './twoFactorSettings';
 
+const ModelsRoute = () => {
+    const { menuItemId } = useParams();
+    if (!menuItemId) {
+        return null;
+    }
+    return <Models menuItemId={menuItemId} />;
+};
+
 const ModelRoute = () => {
     const { className } = useParams();
     if (!className) {
         return null;
     }
     return <Model className={className} />;
+};
+
+const PageBlocksRoute = () => {
+    const { menuItemId } = useParams();
+    if (!menuItemId) {
+        return null;
+    }
+    return <PageBlocks menuItemId={menuItemId} />;
 };
 
 const PageBlockRoute = () => {
@@ -62,12 +78,12 @@ if (root) {
                     <Route path="/manage" element={<Dashboard />} />
                     <Route path="/manage/dashboard" element={<Dashboard />} />
                     <Route path="/manage/security/two-factor" element={<TwoFactorSettings />} />
-                    <Route path="/manage/models" element={<Models />} />
-                    <Route path="/manage/model/:className" element={<ModelRoute />} />
-                    <Route path="/manage/page-blocks" element={<PageBlocks />} />
-                    <Route path="/manage/page-block/:id" element={<PageBlockRoute />} />
                     <Route path="/manage/daos/:modelId" element={<DaosRoute />} />
                     <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
+                    <Route path="/manage/:menuItemId/models" element={<ModelsRoute />} />
+                    <Route path="/manage/:menuItemId/model/:className" element={<ModelRoute />} />
+                    <Route path="/manage/:menuItemId/page-blocks" element={<PageBlocksRoute />} />
+                    <Route path="/manage/:menuItemId/page-block/:id" element={<PageBlockRoute />} />
                     <Route path="/manage/:menuItemId/:modelId/:daoId" element={<DaoRoute />} />
                     <Route path="/manage/:menuItemId/:modelId" element={<DaosRoute />} />
                     <Route path="/manage/:menuItemId" element={<Dashboard />} />
