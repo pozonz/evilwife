@@ -5,7 +5,7 @@ namespace Pozo\EvilWife\Domain\Model\Form\Constraints;
 use Pozo\EvilWife\Domain\Service\UtilsService;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
-use Pozo\EvilWife\Domain\Model\Dto\MenuItem;
+use Pozo\EvilWife\Domain\Model\Dto\CmsSection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelBlock;
 use Pozo\EvilWife\Domain\Repository\Dao;
@@ -29,8 +29,8 @@ class ContraintUnqiueValidator extends ConstraintValidator
             $this->validateModel($value, $constraint);
         } elseif ($object instanceof ModelBlock) {
             $this->validateModelBlock($value, $constraint);
-        } elseif ($object instanceof MenuItem) {
-            $this->validateMenuItem($value, $constraint);
+        } elseif ($object instanceof CmsSection) {
+            $this->validateCmsSection($value, $constraint);
         } elseif ($object instanceof Dao) {
             $this->validateDAO($value, $constraint);
         }
@@ -70,11 +70,11 @@ class ContraintUnqiueValidator extends ConstraintValidator
         }
     }
 
-    public function validateMenuItem(mixed $value, Constraint $constraint): void
+    public function validateCmsSection(mixed $value, Constraint $constraint): void
     {
         $property = (string) $this->context->getPropertyName();
         $object = $this->context->getObject();
-        foreach (UtilsService::getStoredMenuItems() as $item) {
+        foreach (UtilsService::getStoredCmsSections() as $item) {
             if ((string) $item->{$property} === (string) $value && (string) $item->id !== (string) $object->id) {
                 $this->context->buildViolation($constraint->message)->addViolation();
             }

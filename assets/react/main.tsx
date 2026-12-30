@@ -13,19 +13,19 @@ import { CmsLayout } from './layout';
 import { Login } from './login';
 import { Model } from './model';
 import { Models } from './models';
-import { MenuItem } from './menuItem';
-import { MenuItems } from './menuItems';
+import { CmsSection } from './cmsSection';
+import { CmsSections } from './cmsSections';
 import { ModelBlock } from './modelBlock';
 import { ModelBlocks } from './modelBlocks';
 import { TwoFactor } from './twoFactor';
 import { TwoFactorSettings } from './twoFactorSettings';
 
 const ModelsRoute = () => {
-    const { menuItemId } = useParams();
-    if (!menuItemId) {
+    const { cmsSectionId } = useParams();
+    if (!cmsSectionId) {
         return null;
     }
-    return <Models menuItemId={menuItemId} />;
+    return <Models cmsSectionId={cmsSectionId} />;
 };
 
 const ModelRoute = () => {
@@ -37,11 +37,11 @@ const ModelRoute = () => {
 };
 
 const ModelBlocksRoute = () => {
-    const { menuItemId } = useParams();
-    if (!menuItemId) {
+    const { cmsSectionId } = useParams();
+    if (!cmsSectionId) {
         return null;
     }
-    return <ModelBlocks menuItemId={menuItemId} />;
+    return <ModelBlocks cmsSectionId={cmsSectionId} />;
 };
 
 const ModelBlockRoute = () => {
@@ -52,38 +52,38 @@ const ModelBlockRoute = () => {
     return <ModelBlock id={id} />;
 };
 
-const MenuItemsRoute = () => {
-    const { menuItemId } = useParams();
-    if (!menuItemId) {
+const CmsSectionsRoute = () => {
+    const { cmsSectionId } = useParams();
+    if (!cmsSectionId) {
         return null;
     }
-    return <MenuItems menuItemId={menuItemId} />;
+    return <CmsSections cmsSectionId={cmsSectionId} />;
 };
 
-const MenuItemRoute = () => {
+const CmsSectionRoute = () => {
     const { id } = useParams();
     if (!id) {
         return null;
     }
-    return <MenuItem id={id} />;
+    return <CmsSection id={id} />;
 };
 
 const DaosRoute = () => {
-    const { modelId, menuItemId } = useParams();
+    const { modelId, cmsSectionId } = useParams();
     if (!modelId) {
         return null;
     }
-    return <Daos modelId={modelId} menuItemId={menuItemId} />;
+    return <Daos modelId={modelId} cmsSectionId={cmsSectionId} />;
 };
 
 const DaoRoute = () => {
-    const { className, id, menuItemId, modelId, daoId } = useParams();
+    const { className, id, cmsSectionId, modelId, daoId } = useParams();
     const resolvedModelId = modelId || className;
     const resolvedDaoId = daoId || id;
     if (!resolvedModelId || !resolvedDaoId) {
         return null;
     }
-    return <Dao className={resolvedModelId} id={resolvedDaoId} menuItemId={menuItemId} />;
+    return <Dao className={resolvedModelId} id={resolvedDaoId} cmsSectionId={cmsSectionId} />;
 };
 
 const root = document.getElementById('cms-app');
@@ -100,15 +100,15 @@ if (root) {
                         <Route path="/manage/security/two-factor" element={<TwoFactorSettings />} />
                         <Route path="/manage/daos/:modelId" element={<DaosRoute />} />
                         <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
-                        <Route path="/manage/:menuItemId/models" element={<ModelsRoute />} />
-                        <Route path="/manage/:menuItemId/model/:className" element={<ModelRoute />} />
-                        <Route path="/manage/:menuItemId/model-blocks" element={<ModelBlocksRoute />} />
-                        <Route path="/manage/:menuItemId/model-block/:id" element={<ModelBlockRoute />} />
-                        <Route path="/manage/:menuItemId/menu-items" element={<MenuItemsRoute />} />
-                        <Route path="/manage/:menuItemId/menu-item/:id" element={<MenuItemRoute />} />
-                        <Route path="/manage/:menuItemId/:modelId/:daoId" element={<DaoRoute />} />
-                        <Route path="/manage/:menuItemId/:modelId" element={<DaosRoute />} />
-                        <Route path="/manage/:menuItemId" element={<Dashboard />} />
+                        <Route path="/manage/:cmsSectionId/models" element={<ModelsRoute />} />
+                        <Route path="/manage/:cmsSectionId/model/:className" element={<ModelRoute />} />
+                        <Route path="/manage/:cmsSectionId/model-blocks" element={<ModelBlocksRoute />} />
+                        <Route path="/manage/:cmsSectionId/model-block/:id" element={<ModelBlockRoute />} />
+                        <Route path="/manage/:cmsSectionId/cms-sections" element={<CmsSectionsRoute />} />
+                        <Route path="/manage/:cmsSectionId/cms-section/:id" element={<CmsSectionRoute />} />
+                        <Route path="/manage/:cmsSectionId/:modelId/:daoId" element={<DaoRoute />} />
+                        <Route path="/manage/:cmsSectionId/:modelId" element={<DaosRoute />} />
+                        <Route path="/manage/:cmsSectionId" element={<Dashboard />} />
                     </Route>
                 </Route>
             </Routes>

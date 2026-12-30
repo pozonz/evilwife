@@ -76,10 +76,10 @@
         },
         {
             "widget": "Choice multi",
-            "label": "Accessible menu items:",
+            "label": "Accessible CMS sections:",
             "field": "accessibleSections",
             "constraints": [],
-            "sqlQuery": "SELECT id AS `key`, title AS value FROM CmsMenuItem WHERE `_versionOrmId` IS NULL ORDER BY `_rank`",
+            "sqlQuery": "@cms-sections",
             "showInListingTable": false,
             "listingWidth": null,
             "listingTitle": null,

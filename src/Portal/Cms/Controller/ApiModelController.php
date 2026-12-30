@@ -33,14 +33,7 @@ class ApiModelController extends AbstractController
     #[Route('/manage/api/model/{modelId}/schema', name: 'manage_model_schema', requirements: ['modelId' => '[a-z0-9-]*'])]
     public function schema(string $modelId): Response
     {
-        $accesses = [];
-        foreach (UtilsService::getMenuItems() as $item) {
-            $label = (string) $item->title;
-            if (isset($accesses[$label])) {
-                $label .= ' (' . $item->id . ')';
-            }
-            $accesses[$label] = (string) $item->id;
-        }
+        $accesses = UtilsService::cmsSectionAccessChoices();
 
         $form = $this->createForm(ModelForm::class, new Model(), [
             'csrf_protection' => false,

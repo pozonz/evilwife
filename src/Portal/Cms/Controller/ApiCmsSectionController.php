@@ -2,8 +2,8 @@
 
 namespace Pozo\EvilWife\Portal\Cms\Controller;
 
-use Pozo\EvilWife\Domain\Model\Dto\MenuItem;
-use Pozo\EvilWife\Domain\Model\Form\MenuItemForm;
+use Pozo\EvilWife\Domain\Model\Dto\CmsSection;
+use Pozo\EvilWife\Domain\Model\Form\CmsSectionForm;
 use Pozo\EvilWife\Domain\Service\ModelService;
 use Pozo\EvilWife\Domain\Service\UtilsService;
 use Ramsey\Uuid\Uuid;
@@ -17,17 +17,17 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[AsController]
 #[IsGranted('ROLE_ADMIN')]
-class ApiMenuController extends AbstractController
+class ApiCmsSectionController extends AbstractController
 {
     public function __construct(
         private readonly ModelService $models,
     ) {}
 
-    #[Route('/manage/api/menu-items', name: 'manage_menu_items', methods: ['GET'])]
+    #[Route('/manage/api/cms-sections', name: 'manage_cms_sections', methods: ['GET'])]
     public function list(): Response
     {
         $items = [];
-        foreach (UtilsService::getMenuItems() as $item) {
+        foreach (UtilsService::getCmsSections() as $item) {
             $items[] = [
                 'id' => (string) $item->id,
                 'title' => (string) ($item->title ?? ''),
@@ -38,16 +38,16 @@ class ApiMenuController extends AbstractController
         return $this->json($items);
     }
 
-    #[Route('/manage/api/menu-item/{id}/schema', name: 'manage_menu_item_schema', requirements: ['id' => '[a-z0-9-]*'])]
+    #[Route('/manage/api/cms-section/{id}/schema', name: 'manage_cms_section_schema', requirements: ['id' => '[a-z0-9-]*'])]
     public function schema(string $id): Response
     {
-        $form = $this->createForm(MenuItemForm::class, new MenuItem(), [
+        $form = $this->createForm(CmsSectionForm::class, new CmsSection(), [
             'csrf_protection' => false,
         ]);
 
-        $data = UtilsService::getMenuItemById($id);
+        $data = UtilsService::getCmsSectionById($id);
         if (!$data && $id === 'new') {
-            $data = new MenuItem();
+            $data = new CmsSection();
             $data->id = Uuid::uuid4()->toString();
         }
 
@@ -57,18 +57,18 @@ class ApiMenuController extends AbstractController
         ]);
     }
 
-    #[Route('/manage/api/menu-item/validate', name: 'manage_menu_item_validate')]
+    #[Route('/manage/api/cms-section/validate', name: 'manage_cms_section_validate')]
     public function validate(Request $request): Response
     {
         $data = json_decode($request->getContent(), true);
-        $errors = $this->models->validate($data, MenuItem::class, [NotBlank::class]);
+        $errors = $this->models->validate($data, CmsSection::class, [NotBlank::class]);
 
         return $this->json([
             'errors' => $errors,
         ]);
     }
 
-    #[Route('/manage/api/menu-item/save', name: 'manage_menu_item_save')]
+    #[Route('/manage/api/cms-section/save', name: 'manage_cms_section_save')]
     public function save(Request $request): Response
     {
         $data = json_decode($request->getContent(), true);
@@ -78,12 +78,12 @@ class ApiMenuController extends AbstractController
                 $data['icon'] = null;
             }
         }
-        $errors = $this->models->validate($data, MenuItem::class);
+        $errors = $this->models->validate($data, CmsSection::class);
 
         $saved = null;
         if (!$errors && is_array($data)) {
-            $saved = $this->models->unserialize($data, MenuItem::class);
-            UtilsService::writeMenuItem($saved);
+            $saved = $this->models->unserialize($data, CmsSection::class);
+            UtilsService::writeCmsSection($saved);
         }
 
         return $this->json([
@@ -92,10 +92,10 @@ class ApiMenuController extends AbstractController
         ]);
     }
 
-    #[Route('/manage/api/menu-item/{id}/delete', name: 'manage_menu_item_delete', requirements: ['id' => '[a-z0-9-]*'], methods: ['POST'])]
+    #[Route('/manage/api/cms-section/{id}/delete', name: 'manage_cms_section_delete', requirements: ['id' => '[a-z0-9-]*'], methods: ['POST'])]
     public function delete(string $id): Response
     {
-        UtilsService::deleteMenuItem($id);
+        UtilsService::deleteCmsSection($id);
 
         return $this->json([
             'errors' => [],

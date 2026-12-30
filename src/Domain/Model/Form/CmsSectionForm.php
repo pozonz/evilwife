@@ -2,13 +2,13 @@
 
 namespace Pozo\EvilWife\Domain\Model\Form;
 
-use Pozo\EvilWife\Domain\Model\Dto\MenuItem;
+use Pozo\EvilWife\Domain\Model\Dto\CmsSection;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class MenuItemForm extends AbstractType
+class CmsSectionForm extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -29,7 +29,7 @@ class MenuItemForm extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => MenuItem::class,
+            'data_class' => CmsSection::class,
             'validation_groups' => false,
         ]);
     }

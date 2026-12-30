@@ -8,8 +8,8 @@ type ModelBlockRow = {
     dataType: string;
 };
 
-export const ModelBlocks = ({ menuItemId }: { menuItemId: string }) => {
-    const listBase = `/manage/${menuItemId}`;
+export const ModelBlocks = ({ cmsSectionId }: { cmsSectionId: string }) => {
+    const listBase = `/manage/${cmsSectionId}`;
     const [rows, setRows] = useState<ModelBlockRow[]>([]);
     const [pending, setPending] = useState<ModelBlockRow | null>(null);
 

@@ -5,7 +5,7 @@ export const Dashboard = () => {
             <p className="mb-2">Evil Wife allows you to update content on your website.</p>
             <p className="mb-0 text-body-secondary">
                 Use the menu to the left to navigate to the correct page or record.
-                Where appropriate, navigation links to sub-pages will open out when you click on a menu item.
+                Where appropriate, navigation links to sub-pages will open out when you click on a CMS section.
             </p>
         </>
     );

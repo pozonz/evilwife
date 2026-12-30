@@ -123,11 +123,18 @@ class DAOForm extends AbstractType
 
         if (str_starts_with($widget, 'Choice')) {
             $multiple = str_contains($widget, 'multi') || $widget === 'Choice sortable';
+            $choices = [];
+            $sql = trim((string) ($field->sqlQuery ?? ''));
+            if ($sql === '@cms-sections') {
+                $choices = UtilsService::cmsSectionAccessChoices();
+            } elseif ($connection !== null && $sql !== '') {
+                $choices = UtilsService::sqlChoiceLabels($connection, $sql);
+            }
             $options = [
                 'label' => $label,
                 'required' => $required && !$multiple,
                 'multiple' => $multiple,
-                'choices' => [],
+                'choices' => $choices,
                 'attr' => ['class' => 'form-select'],
             ];
             if (!$multiple) {

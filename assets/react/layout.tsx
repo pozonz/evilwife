@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
-type MenuItem = {
+type CmsSectionNav = {
     id: string;
     title: string;
     icon: string | null;
@@ -26,7 +26,7 @@ const fetchJson = async <T,>(url: string, fallback: T): Promise<T> => {
 
 export const CmsLayout = () => {
     const location = useLocation();
-    const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+    const [cmsSections, setCmsSections] = useState<CmsSectionNav[]>([]);
     const [models, setModels] = useState<ModelItem[]>([]);
 
     useEffect(() => {
@@ -40,17 +40,17 @@ export const CmsLayout = () => {
         let cancelled = false;
 
         Promise.all([
-            fetchJson<MenuItem[]>('/manage/api/menu-items', []),
+            fetchJson<CmsSectionNav[]>('/manage/api/cms-sections', []),
             fetchJson<ModelItem[]>('/manage/api/models', []),
-        ]).then(([nextMenuItems, nextModels]) => {
+        ]).then(([nextCmsSections, nextModels]) => {
             if (cancelled) {
                 return;
             }
-            setMenuItems(Array.isArray(nextMenuItems) ? nextMenuItems : []);
+            setCmsSections(Array.isArray(nextCmsSections) ? nextCmsSections : []);
             setModels(Array.isArray(nextModels) ? nextModels : []);
         }).catch(() => {
             if (!cancelled) {
-                setMenuItems([]);
+                setCmsSections([]);
                 setModels([]);
             }
         });
@@ -63,34 +63,34 @@ export const CmsLayout = () => {
     const path = location.pathname.replace(/^\/manage\/?/, '');
     const parts = path === '' ? [] : path.split('/');
 
-    const menuItemId = useMemo(() => {
+    const cmsSectionId = useMemo(() => {
         if (parts[0]) {
-            const match = menuItems.find((item) => String(item.id) === String(parts[0]));
+            const match = cmsSections.find((item) => String(item.id) === String(parts[0]));
             if (match) {
                 return String(match.id);
             }
         }
-        return menuItems[0] ? String(menuItems[0].id) : null;
-    }, [menuItems, parts[0]]);
+        return cmsSections[0] ? String(cmsSections[0].id) : null;
+    }, [cmsSections, parts[0]]);
 
     const dataModels = useMemo(() => {
-        if (!menuItemId) {
+        if (!cmsSectionId) {
             return [];
         }
-        return models.filter((model) => (model.accesses ?? []).map(String).includes(menuItemId));
-    }, [menuItemId, models]);
+        return models.filter((model) => (model.accesses ?? []).map(String).includes(cmsSectionId));
+    }, [cmsSectionId, models]);
 
     const modelId = useMemo(() => {
-        if (!menuItemId || !parts[1] || menuItemId !== String(parts[0] ?? '')) {
+        if (!cmsSectionId || !parts[1] || cmsSectionId !== String(parts[0] ?? '')) {
             return null;
         }
         const match = dataModels.find((model) => String(model.id) === String(parts[1]));
         return match ? String(match.id) : null;
-    }, [dataModels, menuItemId, parts[0], parts[1]]);
+    }, [dataModels, cmsSectionId, parts[0], parts[1]]);
 
-    const modelsSelected = Boolean(menuItemId && (path === `${menuItemId}/models` || path.startsWith(`${menuItemId}/model/`)));
-    const modelBlocksSelected = Boolean(menuItemId && (path === `${menuItemId}/model-blocks` || path.startsWith(`${menuItemId}/model-block/`)));
-    const menuItemsSelected = Boolean(menuItemId && (path === `${menuItemId}/menu-items` || path.startsWith(`${menuItemId}/menu-item/`)));
+    const modelsSelected = Boolean(cmsSectionId && (path === `${cmsSectionId}/models` || path.startsWith(`${cmsSectionId}/model/`)));
+    const modelBlocksSelected = Boolean(cmsSectionId && (path === `${cmsSectionId}/model-blocks` || path.startsWith(`${cmsSectionId}/model-block/`)));
+    const cmsSectionsToolSelected = Boolean(cmsSectionId && (path === `${cmsSectionId}/cms-sections` || path.startsWith(`${cmsSectionId}/cms-section/`)));
 
     return (
         <div className="d-flex flex-row align-items-stretch min-vh-100">
@@ -100,8 +100,8 @@ export const CmsLayout = () => {
                     <span className="visually-hidden">Evil Wife</span>
                 </a>
                 <ul className="nav flex-column">
-                    {menuItems.map((item) => {
-                        const selected = menuItemId === String(item.id);
+                    {cmsSections.map((item) => {
+                        const selected = cmsSectionId === String(item.id);
                         return (
                             <li className="nav-item" key={item.id}>
                                 <Link className={`nav-link${selected ? ' active' : ''}`} to={`/manage/${item.id}`} aria-current={selected ? 'page' : undefined}>
@@ -127,29 +127,29 @@ export const CmsLayout = () => {
 
                 <div className="d-flex flex-grow-1 min-h-0">
                     <nav className="cms-nav-tree bg-body border-end p-3 flex-shrink-0 overflow-y-auto" id="cmsNavTree">
-                        {menuItemId === 'admin' ? (
+                        {cmsSectionId === 'admin' ? (
                             <>
                                 <div className="cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0">Tools</div>
                                 <ul className="nav flex-column flex-nowrap w-100">
                                     <li className="nav-item w-100">
-                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${modelsSelected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${menuItemId}/models`} aria-current={modelsSelected ? 'page' : undefined}>Models</Link>
+                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${modelsSelected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${cmsSectionId}/models`} aria-current={modelsSelected ? 'page' : undefined}>Models</Link>
                                     </li>
                                     <li className="nav-item w-100">
-                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${modelBlocksSelected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${menuItemId}/model-blocks`} aria-current={modelBlocksSelected ? 'page' : undefined}>Model blocks</Link>
+                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${modelBlocksSelected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${cmsSectionId}/model-blocks`} aria-current={modelBlocksSelected ? 'page' : undefined}>Model blocks</Link>
                                     </li>
                                     <li className="nav-item w-100">
-                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${menuItemsSelected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${menuItemId}/menu-items`} aria-current={menuItemsSelected ? 'page' : undefined}>Menu items</Link>
+                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${cmsSectionsToolSelected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${cmsSectionId}/cms-sections`} aria-current={cmsSectionsToolSelected ? 'page' : undefined}>CMS sections</Link>
                                     </li>
                                 </ul>
                             </>
                         ) : null}
-                        <div className={`cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0${menuItemId === 'admin' ? ' mt-4' : ''}`}>Data</div>
+                        <div className={`cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0${cmsSectionId === 'admin' ? ' mt-4' : ''}`}>Data</div>
                         <ul className="nav flex-column flex-nowrap w-100">
                             {dataModels.map((model) => {
                                 const selected = modelId === String(model.id);
                                 return (
                                     <li className="nav-item w-100" key={model.id}>
-                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${selected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${menuItemId}/${model.id}`} aria-current={selected ? 'page' : undefined}>
+                                        <Link className={`nav-link px-1 text-reset text-decoration-none rounded-1${selected ? ' active fw-semibold bg-body-secondary' : ''}`} to={`/manage/${cmsSectionId}/${model.id}`} aria-current={selected ? 'page' : undefined}>
                                             {model.title}
                                         </Link>
                                     </li>

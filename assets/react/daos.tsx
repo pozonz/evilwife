@@ -12,8 +12,8 @@ type DaoRow = {
     [key: string]: string | number | null;
 };
 
-export const Daos = ({ modelId, menuItemId }: { modelId: string; menuItemId?: string }) => {
-    const listBase = menuItemId ? `/manage/${menuItemId}/${modelId}` : `/manage/dao/${modelId}`;
+export const Daos = ({ modelId, cmsSectionId }: { modelId: string; cmsSectionId?: string }) => {
+    const listBase = cmsSectionId ? `/manage/${cmsSectionId}/${modelId}` : `/manage/dao/${modelId}`;
     const [columns, setColumns] = useState<DaoColumn[]>([]);
     const [rows, setRows] = useState<DaoRow[]>([]);
     const [pending, setPending] = useState<DaoRow | null>(null);

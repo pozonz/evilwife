@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-type MenuItemRow = {
+type CmsSectionRow = {
     id: string;
     title: string;
     icon: string | null;
 };
 
-export const MenuItems = ({ menuItemId }: { menuItemId: string }) => {
-    const listBase = `/manage/${menuItemId}`;
-    const [rows, setRows] = useState<MenuItemRow[]>([]);
-    const [pending, setPending] = useState<MenuItemRow | null>(null);
+export const CmsSections = ({ cmsSectionId }: { cmsSectionId: string }) => {
+    const listBase = `/manage/${cmsSectionId}`;
+    const [rows, setRows] = useState<CmsSectionRow[]>([]);
+    const [pending, setPending] = useState<CmsSectionRow | null>(null);
 
     useEffect(() => {
         let cancelled = false;
 
-        fetch('/manage/api/menu-items', {
+        fetch('/manage/api/cms-sections', {
             credentials: 'same-origin',
             headers: { Accept: 'application/json' },
         })
@@ -42,7 +42,7 @@ export const MenuItems = ({ menuItemId }: { menuItemId: string }) => {
             return;
         }
 
-        const response = await fetch(`/manage/api/menu-item/${pending.id}/delete`, {
+        const response = await fetch(`/manage/api/cms-section/${pending.id}/delete`, {
             method: 'POST',
             credentials: 'same-origin',
             headers: { Accept: 'application/json' },
@@ -57,7 +57,7 @@ export const MenuItems = ({ menuItemId }: { menuItemId: string }) => {
     return (
         <>
             <div className="d-flex justify-content-end mb-3">
-                <Link to={`${listBase}/menu-item/new`} className="btn btn-primary">Add menu item</Link>
+                <Link to={`${listBase}/cms-section/new`} className="btn btn-primary">Add CMS section</Link>
             </div>
             <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -73,7 +73,7 @@ export const MenuItems = ({ menuItemId }: { menuItemId: string }) => {
                             <td>{row.title}</td>
                             <td>{row.icon}</td>
                             <td className="text-end text-nowrap">
-                                <Link to={`${listBase}/menu-item/${row.id}`} className="text-body me-3" aria-label={`Edit ${row.title}`}>
+                                <Link to={`${listBase}/cms-section/${row.id}`} className="text-body me-3" aria-label={`Edit ${row.title}`}>
                                     <i className="fa-solid fa-pencil" />
                                 </Link>
                                 <button type="button" className="btn btn-link text-danger p-0" aria-label={`Remove ${row.title}`} onClick={() => setPending(row)}>
@@ -87,11 +87,11 @@ export const MenuItems = ({ menuItemId }: { menuItemId: string }) => {
 
             {pending ? (
                 <>
-                    <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="delete-menu-item-title">
+                    <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="delete-cms-section-title">
                         <div className="modal-dialog modal-dialog-centered">
                             <div className="modal-content">
                                 <div className="modal-header">
-                                    <h2 className="modal-title fs-5" id="delete-menu-item-title">Delete menu item</h2>
+                                    <h2 className="modal-title fs-5" id="delete-cms-section-title">Delete CMS section</h2>
                                     <button type="button" className="btn-close" aria-label="Close" onClick={() => setPending(null)} />
                                 </div>
                                 <div className="modal-body">

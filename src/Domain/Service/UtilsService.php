@@ -4,7 +4,7 @@ namespace Pozo\EvilWife\Domain\Service;
 
 use Cocur\Slugify\Slugify;
 use Doctrine\DBAL\Connection;
-use Pozo\EvilWife\Domain\Model\Dto\MenuItem;
+use Pozo\EvilWife\Domain\Model\Dto\CmsSection;
 use Pozo\EvilWife\Domain\Model\Dto\Model;
 use Pozo\EvilWife\Domain\Model\Dto\ModelField;
 use Pozo\EvilWife\Domain\Model\Dto\ModelBlock;
@@ -35,9 +35,9 @@ class UtilsService
         return null;
     }
 
-    public static function getMenuItems(?Connection $connection = null): array
+    public static function getCmsSections(?Connection $connection = null): array
     {
-        $items = self::getStoredMenuItems();
+        $items = self::getStoredCmsSections();
 
         $admin = new \stdClass();
         $admin->id = 'admin';
@@ -48,13 +48,13 @@ class UtilsService
         return $items;
     }
 
-    public static function getMenuItemById(string $id): ?MenuItem
+    public static function getCmsSectionById(string $id): ?CmsSection
     {
         if (!preg_match('/^[a-z0-9-]+$/', $id) || $id === 'admin') {
             return null;
         }
 
-        $path = self::menuItemDir() . '/' . $id . '.json';
+        $path = self::cmsSectionDir() . '/' . $id . '.json';
         if (!is_file($path)) {
             return null;
         }
@@ -64,24 +64,24 @@ class UtilsService
             return null;
         }
 
-        return ModelService::getInstance()->unserialize($data, MenuItem::class);
+        return ModelService::getInstance()->unserialize($data, CmsSection::class);
     }
 
     /**
-     * @return list<MenuItem>
+     * @return list<CmsSection>
      */
-    public static function getStoredMenuItems(): array
+    public static function getStoredCmsSections(): array
     {
         $items = [];
-        foreach (glob(self::menuItemDir() . '/*.json') ?: [] as $path) {
+        foreach (glob(self::cmsSectionDir() . '/*.json') ?: [] as $path) {
             $data = json_decode((string) file_get_contents($path), true);
             if (!is_array($data)) {
                 continue;
             }
-            $items[] = ModelService::getInstance()->unserialize($data, MenuItem::class);
+            $items[] = ModelService::getInstance()->unserialize($data, CmsSection::class);
         }
 
-        usort($items, static function (MenuItem $a, MenuItem $b): int {
+        usort($items, static function (CmsSection $a, CmsSection $b): int {
             if (ctype_digit($a->id) && ctype_digit($b->id)) {
                 return (int) $a->id <=> (int) $b->id;
             }
@@ -92,13 +92,13 @@ class UtilsService
         return $items;
     }
 
-    public static function writeMenuItem(MenuItem $item): void
+    public static function writeCmsSection(CmsSection $item): void
     {
         if (!preg_match('/^[a-z0-9-]+$/', $item->id) || $item->id === 'admin') {
             return;
         }
 
-        $dir = self::menuItemDir();
+        $dir = self::cmsSectionDir();
         if (!is_dir($dir)) {
             mkdir($dir, 0775, true);
         }
@@ -106,16 +106,37 @@ class UtilsService
         file_put_contents($dir . '/' . $item->id . '.json', self::jsonSource($item));
     }
 
-    public static function deleteMenuItem(string $id): void
+    public static function deleteCmsSection(string $id): void
     {
         if (!preg_match('/^[a-z0-9-]+$/', $id) || $id === 'admin') {
             return;
         }
 
-        $path = self::menuItemDir() . '/' . $id . '.json';
+        $path = self::cmsSectionDir() . '/' . $id . '.json';
         if (is_file($path)) {
             unlink($path);
         }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function cmsSectionAccessChoices(): array
+    {
+        $choices = [];
+        foreach (self::getCmsSections() as $item) {
+            $id = (string) $item->id;
+            if ($id === 'admin') {
+                continue;
+            }
+            $label = (string) ($item->title ?? $id);
+            if (isset($choices[$label])) {
+                $label .= ' (' . $id . ')';
+            }
+            $choices[$label] = $id;
+        }
+
+        return $choices;
     }
 
     public static function getModelByClass(string $className): ?Model
@@ -383,9 +404,22 @@ class UtilsService
         return dirname(__DIR__) . '/Data/ModelBlock';
     }
 
-    private static function menuItemDir(): string
+    private static function cmsSectionDir(): string
     {
-        return dirname(__DIR__) . '/Data/MenuItem';
+        return dirname(__DIR__) . '/Data/CmsSection';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function sqlChoiceLabels(Connection $connection, string $sql): array
+    {
+        $choices = [];
+        foreach (self::choicesFromQuery($connection, $sql) as $row) {
+            $choices[$row['label']] = $row['value'];
+        }
+
+        return $choices;
     }
 
     private static function daoDir(string $className): string
