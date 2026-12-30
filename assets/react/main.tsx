@@ -9,6 +9,7 @@ import { RequireAuth } from './auth';
 import { Dao } from './dao';
 import { Daos } from './daos';
 import { Dashboard } from './dashboard';
+import { CmsLayout } from './layout';
 import { Login } from './login';
 import { Model } from './model';
 import { Models } from './models';
@@ -75,18 +76,20 @@ if (root) {
                 <Route path="/manage/login" element={<Login />} />
                 <Route path="/manage/2fa" element={<TwoFactor />} />
                 <Route element={<RequireAuth />}>
-                    <Route path="/manage" element={<Dashboard />} />
-                    <Route path="/manage/dashboard" element={<Dashboard />} />
-                    <Route path="/manage/security/two-factor" element={<TwoFactorSettings />} />
-                    <Route path="/manage/daos/:modelId" element={<DaosRoute />} />
-                    <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
-                    <Route path="/manage/:menuItemId/models" element={<ModelsRoute />} />
-                    <Route path="/manage/:menuItemId/model/:className" element={<ModelRoute />} />
-                    <Route path="/manage/:menuItemId/model-blocks" element={<ModelBlocksRoute />} />
-                    <Route path="/manage/:menuItemId/model-block/:id" element={<ModelBlockRoute />} />
-                    <Route path="/manage/:menuItemId/:modelId/:daoId" element={<DaoRoute />} />
-                    <Route path="/manage/:menuItemId/:modelId" element={<DaosRoute />} />
-                    <Route path="/manage/:menuItemId" element={<Dashboard />} />
+                    <Route element={<CmsLayout />}>
+                        <Route path="/manage" element={<Dashboard />} />
+                        <Route path="/manage/dashboard" element={<Dashboard />} />
+                        <Route path="/manage/security/two-factor" element={<TwoFactorSettings />} />
+                        <Route path="/manage/daos/:modelId" element={<DaosRoute />} />
+                        <Route path="/manage/dao/:className/:id" element={<DaoRoute />} />
+                        <Route path="/manage/:menuItemId/models" element={<ModelsRoute />} />
+                        <Route path="/manage/:menuItemId/model/:className" element={<ModelRoute />} />
+                        <Route path="/manage/:menuItemId/model-blocks" element={<ModelBlocksRoute />} />
+                        <Route path="/manage/:menuItemId/model-block/:id" element={<ModelBlockRoute />} />
+                        <Route path="/manage/:menuItemId/:modelId/:daoId" element={<DaoRoute />} />
+                        <Route path="/manage/:menuItemId/:modelId" element={<DaosRoute />} />
+                        <Route path="/manage/:menuItemId" element={<Dashboard />} />
+                    </Route>
                 </Route>
             </Routes>
         </BrowserRouter>

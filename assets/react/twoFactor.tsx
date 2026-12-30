@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 
 type TwoFactorResponse = {
     authenticated?: boolean;
@@ -8,6 +8,13 @@ type TwoFactorResponse = {
 export const TwoFactor = () => {
     const [error, setError] = useState('');
     const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        document.body.className = 'login-page bg-body-secondary';
+        return () => {
+            document.body.className = '';
+        };
+    }, []);
 
     const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();

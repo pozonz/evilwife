@@ -1,4 +1,3 @@
-{% set path = path|default('') %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,92 +9,10 @@
         {{ encore_entry_link_tags('cms') }}
     {% endblock %}
 </head>
-{% if path == 'login' or path == '2fa' %}
-<body class="login-page bg-body-secondary">
+<body{% if path|default('') == 'login' or path|default('') == '2fa' %} class="login-page bg-body-secondary"{% endif %}>
     <div id="cms-app"></div>
-    {{ encore_entry_script_tags('cms') }}
-</body>
-{% else %}
-<body class="bg-body-tertiary">
-    <div class="d-flex flex-row align-items-stretch min-vh-100">
-        {# Icon rail — full height from top #}
-        <nav class="cms-nav-icons bg-dark flex-shrink-0 overflow-y-auto align-self-stretch" aria-label="Primary">
-            <a class="cms-logo d-flex flex-column align-items-center justify-content-center text-white text-decoration-none" href="#" title="Evil Wife">
-                <span class="cms-logo-mark d-inline-flex align-items-center justify-content-center fw-bold lh-1" aria-hidden="true">Evil</span>
-                <span class="visually-hidden">Evil Wife</span>
-            </a>
-            <ul class="nav flex-column">
-                {% for item in menuItems|default([]) %}
-                    {% set selected = menuItemId|default('') == item.id ~ '' %}
-                    <li class="nav-item">
-                        <a class="nav-link{{ selected ? ' active' : '' }}" href="/manage/{{ item.id }}"{% if selected %} aria-current="page"{% endif %}>
-                            {% if item.icon %}
-                                <i class="{{ item.icon }} nav-icon" aria-hidden="true"></i>
-                            {% endif %}
-                            {{ item.title }}
-                        </a>
-                    </li>
-                {% endfor %}
-            </ul>
-        </nav>
-
-        <div class="d-flex flex-column flex-grow-1 min-w-0 min-vh-100">
-            <header class="navbar navbar-expand bg-body border-bottom shadow-sm px-3">
-                <div class="navbar-nav ms-auto flex-row flex-wrap small">
-                    <a class="nav-link px-0" href="#">My site</a>
-                    <span class="nav-link px-0 sep opacity-50">/</span>
-                    <a class="nav-link px-0" href="#">Change Password</a>
-                    <span class="nav-link px-0 sep opacity-50">/</span>
-                    <a class="nav-link px-0" href="/manage/logout">Logout</a>
-                </div>
-            </header>
-
-            <div class="d-flex flex-grow-1 min-h-0">
-                <nav class="cms-nav-tree bg-body border-end p-3 flex-shrink-0 overflow-y-auto" id="cmsNavTree">
-                    {% if menuItemId|default('') == 'admin' %}
-                        {% set modelsSelected = path == menuItemId ~ '/models' or path starts with menuItemId ~ '/model/' %}
-                        {% set modelBlocksSelected = path == menuItemId ~ '/model-blocks' or path starts with menuItemId ~ '/model-block/' %}
-                        <div class="cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0">Tools</div>
-                        <ul class="nav flex-column flex-nowrap w-100">
-                            <li class="nav-item w-100">
-                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ modelsSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/models"{% if modelsSelected %} aria-current="page"{% endif %}>Models</a>
-                            </li>
-                            <li class="nav-item w-100">
-                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ modelBlocksSelected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/model-blocks"{% if modelBlocksSelected %} aria-current="page"{% endif %}>Model blocks</a>
-                            </li>
-                        </ul>
-                    {% endif %}
-                    <div class="cms-nav-heading text-uppercase fw-bold text-body-secondary mb-0{{ menuItemId|default('') == 'admin' ? ' mt-4' : '' }}">Data</div>
-                    <ul class="nav flex-column flex-nowrap w-100">
-                        {% for model in dataModels|default([]) %}
-                            {% set selected = modelId|default('') == model.id %}
-                            <li class="nav-item w-100">
-                                <a class="nav-link px-1 text-reset text-decoration-none rounded-1{{ selected ? ' active fw-semibold bg-body-secondary' : '' }}" href="/manage/{{ menuItemId }}/{{ model.id }}"{% if selected %} aria-current="page"{% endif %}>
-                                    {{ model.title }}
-                                </a>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </nav>
-
-                <main class="d-flex flex-column flex-grow-1 min-w-0 bg-body">
-                    <div class="cms-content d-flex flex-column flex-grow-1">
-                        <div class="flex-grow-1 cms-copy">
-                            {% block main %}<div id="cms-app"></div>{% endblock %}
-                        </div>
-
-                        <footer class="mt-4 pt-3 small text-body-secondary">
-                            &copy; 2010 - {{ "now"|date("Y") }} Evil &middot; evil@evilwife.co.nz
-                        </footer>
-                    </div>
-                </main>
-            </div>
-        </div>
-    </div>
-
     {% block javascripts %}
         {{ encore_entry_script_tags('cms') }}
     {% endblock %}
 </body>
-{% endif %}
 </html>
